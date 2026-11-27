@@ -20,14 +20,20 @@ public class SelectRepositoryInteractor implements SelectRepositoryInputBoundary
      * executes the select repo use case
      * @param selectRepositoryInputData input data passed from the controller
      */
+    @Override
     public void execute(SelectRepositoryInputData selectRepositoryInputData){
-        final String repoURL = selectRepositoryInputData.getURL();
 
-        final Repository repository = repositoryDataAccessObject.getRepository(repoURL);
+        final String owner = selectRepositoryInputData.getOwner();
+        final String repoName = selectRepositoryInputData.getRepoName();
+
+        final Repository repository = repositoryDataAccessObject.getRepository(repoName, owner);
+
+        if (repository == null){
+            selectRepositoryPresenter.prepareFailView("Repository:" + owner + "/" +repoName + "not found");
+            return;
+        }
+
         repositoryDataAccessObject.setCurrentRepository(repository);
-
-        String url = repository.getOwner().getName() + "/" + repository.getName();
-
         selectRepositoryPresenter.prepareSuccessView(new SelectRepositoryOutputData(repository.getName(),
                 repository.getOwner().getName()));
 

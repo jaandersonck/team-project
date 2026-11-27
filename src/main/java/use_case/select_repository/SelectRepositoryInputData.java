@@ -6,12 +6,18 @@ package use_case.select_repository;
 
 public class SelectRepositoryInputData {
 
-    private final String repositoryURL;
+    private final String repoName;
+    private final String owner;
 
-    public SelectRepositoryInputData(String repositoryURL){
+    public SelectRepositoryInputData(String repoName, String owner){
 
-        this.repositoryURL = repositoryURL;
+        this.repoName = repoName;
+        this.owner = owner;
     }
 
-    String getURL(){ return repositoryURL; }
+
+    String getRepoName(){ return repoName; }
+
+    String getOwner(){ return owner; }
+
 }

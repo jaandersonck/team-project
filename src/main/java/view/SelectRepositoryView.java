@@ -41,9 +41,11 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
 
         List<String> repositories = selectRepositoryViewModel.getState().getRepositories();
 
-
-
-
     }
+
+    public void actionPerformed(ActionEvent ev){};
+
+    @Override
+    public void stateChanged(){};
 
 }
