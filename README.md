@@ -23,7 +23,7 @@ GitHub repo analyzer allows members across a software development team to quickl
 - **Use case:** UC2
 - **Acceptance criteria:**
 	- The list shows every repository my token can see.
-	- Choosing a repository opens its dashboard (ownership, commit graph, pull requests).
+	- Choosing a repository opens its dashboard (ownership, commit tree, pull requests).
 	- A repository that doesn't exist or that I can't access shows "Repository not found".
 
 ### User Story 3
@@ -35,15 +35,15 @@ GitHub repo analyzer allows members across a software development team to quickl
 	- Directories with no commit history are labelled "no owner".
 
 ### User Story 4
-*As a team lead, I want to see the repository's commit history as a graph so that I can tell how active the project is and who is contributing.*
+*As a team lead, I want to see the repository's commit history as a tree so that I can tell how active the project is and who is contributing.*
 - **Use case:** UC4
 - **Acceptance criteria:**
 	- Commits on the default branch are shown in chronological order, linked to their parents.
 	- Each commit is identified by author, and shows its message, author, and date on selection.
-	- An empty repository shows a message rather than an empty graph.
+	- An empty repository shows a message rather than an empty tree.
 
 ### User Story 5
-*As a team lead overseeing a sprint, I want to limit the commit graph to a date range so that I only see the work done during that time period.*
+*As a team lead overseeing a sprint, I want to limit the commit tree to a date range so that I only see the work done during that time period.*
 - **Use case:** UC5
 - **Acceptance criteria:**
 	- I can enter a start and end date, or pick a preset (last 7 / 30 / 90 days).
@@ -105,34 +105,34 @@ GitHub repo analyzer allows members across a software development team to quickl
 - **Main flow:**
 	1. User enters a search term on the repository selection view and submits.
 	2. The interactor asks the data access object for repositories matching the term.
-	3. The interactor maps the results into a summary table: full name, description, visibility (public/private), and last-updated date.
+	3. The interactor maps the results into a summary table
 	4. The presenter lists the results; choosing one starts UC2.
 - **Alternative flows:**
 	- No matches → "No repositories match".
 
-### Use Case 4: View the commit graph
+### Use Case 4: View the commit tree
 - **Story:** US4 · **Actor:** Logged-in user · **Precondition:** a repository is selected (UC2).
 - **Main flow:**
-	1. User opens the commit graph from the repository dashboard.
+	1. User opens the commit tree from the repository dashboard.
 	2. The interactor asks the data access object for the commit tree of the default branch (`getCommitTree`, built by UC4.1).
 	3. The presenter draws the commits in chronological order, each linked to its parents and identified by author.
 	4. Selecting a commit shows its message, author, and date.
 - **Alternative flows:**
-	- Empty repository → a message instead of an empty graph.
+	- Empty repository → a message instead of an empty tree.
 	- History longer than the fetch limit → the oldest commits shown are marked as cut off.
 
-### Use Case 4.1: Generate the commit graph
+### Use Case 4.1: Generate the commit tree
 - **Story:** US4 · **Actor:** none (runs inside UC4's data access object) · **Precondition:** a repository is selected (UC2).
 - **Alternative flows:**
 	- No commits → no tree is returned, and UC4 shows its empty-repository message.
 	- A parent beyond `maxCommits` → that commit is marked as cut off.
 
-### Use Case 5: Filter the commit graph by a time period
-- **Story:** US5 · **Actor:** Logged-in user · **Precondition:** the commit graph is open (UC4).
+### Use Case 5: Filter the commit tree by a time period
+- **Story:** US5 · **Actor:** Logged-in user · **Precondition:** the commit tree is open (UC4).
 - **Main flow:**
 	1. User enters a start and end date, or picks a preset (last 7 / 30 / 90 days).
 	2. The interactor keeps only the commits inside the range.
-	3. The presenter redraws the commit graph.
+	3. The presenter redraws the commit tree.
 - **Alternative flows:**
 	- Start date after the end date → an error.
 
@@ -161,15 +161,15 @@ GitHub repo analyzer allows members across a software development team to quickl
 |             | UC1.1: Restore a previous session |
 | Yusuke Ichiba            | UC2: Select a repository        |
 | Jason Luo            | UC8: Search repositories   |
-| Taha Tahir            | UC4: View the commit graph      |
-| Jack Anderson| UC4.1: Generate the commit graph|
+| Taha Tahir            | UC4: View the commit tree      |
+| Jack Anderson| UC4.1: Generate the commit tree|
 |             | UC7: Log Out       |
 
 ---
 ## Entities  
 - **`User`:** a GitHub user. Created by **`UserFactory`**.
 - **`Commit`:** one git commit.
-- **`CommitTree`:** a branch's commit history as a tree of `Commit`s.
+- **`CommitTree`:** a branch's commit history as a tree of `Commit`s. Created by **`CommitTreeFactory`**.
 - **`Repository`:** the selected repository, caching commits as fetched, and a copy of a `CommitTree` for viewing.
 
 ---  
