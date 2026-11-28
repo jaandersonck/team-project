@@ -24,7 +24,7 @@ public class Repository {
      */
     private CommitTree gitTreePure;
     /**
-     * The repository as visible to the user, may be8 edited to fulfill certain use cases such as date restrictions
+     * The repository as visible to the user, may be edited to fulfill certain use cases such as date restrictions
      */
     private CommitTree viewingTree;
 }
