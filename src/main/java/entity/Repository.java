@@ -6,10 +6,10 @@ public class Repository {
     private final User owner;
 
     public Repository(String name, User owner){
-        if ("".equals(name)) {
-            throw new IllegalArgumentException("Username cannot be empty");
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Repository name cannot be empty");
         }
-        if ("".equals(owner.getName())) {
+        if (owner == null || owner.getUsername() == null || owner.getUsername().isBlank()) {
             throw new IllegalArgumentException("Owner cannot be empty");
         }
         this.name = name;
@@ -24,7 +24,7 @@ public class Repository {
      */
     private CommitTree gitTreePure;
     /**
-     * The repository as visible to the user, may be edited to fulfill certain use cases such as date restrictions
+     * The repository as visible to the user, may be8 edited to fulfill certain use cases such as date restrictions
      */
     private CommitTree viewingTree;
 }

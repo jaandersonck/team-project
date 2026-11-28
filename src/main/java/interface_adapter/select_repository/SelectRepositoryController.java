@@ -21,10 +21,10 @@ public class SelectRepositoryController {
 
     public void execute(String repositoryURL){
         String [] parts = repositoryURL.split("/");
-        String owner = parts[0];
+        String ownerUsername = parts[0];
         String repoName = parts[1];
 
-        final SelectRepositoryInputData selectRepositoryInputData = new SelectRepositoryInputData(repoName, owner);
+        final SelectRepositoryInputData selectRepositoryInputData = new SelectRepositoryInputData(ownerUsername, repoName);
         selectRepositoryInteractor.execute(selectRepositoryInputData);
     }
 
