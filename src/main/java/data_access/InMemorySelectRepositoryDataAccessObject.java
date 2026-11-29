@@ -6,13 +6,15 @@ import java.util.Map;
 import use_case.DataAccessException;
 import entity.Repository;
 import entity.User;
+import use_case.logout.LogoutRepositoryDataAccessInterface;
 import use_case.select_repository.SelectRepositoryDataAccessInterface;
 
 /**
  * In memory Select Repository DAO that tests Select repository UC
  */
 
-public class InMemorySelectRepositoryDataAccessObject implements SelectRepositoryDataAccessInterface {
+public class InMemorySelectRepositoryDataAccessObject implements SelectRepositoryDataAccessInterface,
+        LogoutRepositoryDataAccessInterface {
 
     private final Map<String, Repository> repositoryByURL;
 

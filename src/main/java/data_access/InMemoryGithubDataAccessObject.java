@@ -5,11 +5,12 @@ import java.util.Map;
 
 import entity.User;
 import use_case.login.LoginUserDataAccessInterface;
+import use_case.logout.LogoutGithubDataAccessInterface;
 
 /**
  * A fake data access object that stands in for the GitHub API, for tests and offline use.
  */
-public class InMemoryGithubDataAccessObject implements LoginUserDataAccessInterface {
+public class InMemoryGithubDataAccessObject implements LoginUserDataAccessInterface, LogoutGithubDataAccessInterface{
     private final Map<String, User> userByToken;
 
     private String currentToken;
