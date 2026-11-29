@@ -14,38 +14,72 @@ import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * View when the user logs into the system
+ */
+
 public class SelectRepositoryView extends JPanel implements ActionListener, SelectRepositoryViewModelListener {
 
-    // Add the SearchRepositoryViewModel on this view class also
-    //
-    // searched and from there we need to add an actionlistener to this searched repository view that selects the repository that was searched
-    // we can add the search textbox and the search button here along with actionlistener that calls the SearchRepositoryController
-
     private final SelectRepositoryViewModel selectRepositoryViewModel;
-
-
-    private final JPanel repositorylistPanel = new JPanel();
-
+    private final JPanel repositoryListPanel = new JPanel();
     private final List<JButton> buttons = new ArrayList<>();
-    private SelectRepositoryController selectRepositoryController = null;
+    private SelectRepositoryController selectRepositoryController;
+    private final JLabel title = new JLabel("Select Repository");
 
     public SelectRepositoryView(SelectRepositoryViewModel selectRepositoryViewModel) {
 
         this.selectRepositoryViewModel = selectRepositoryViewModel;
         this.selectRepositoryViewModel.addListener(this);
 
-        final JLabel title = new JLabel("Select Repository");
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
-
         this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-        List<String> repositories = selectRepositoryViewModel.getState().getRepositories();
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        this.add(title);
+
+        repositoryListPanel.setLayout(new BoxLayout(repositoryListPanel, BoxLayout.Y_AXIS));
+        this.add(repositoryListPanel);
 
     }
 
-    public void actionPerformed(ActionEvent ev){};
+    public void actionPerformed(ActionEvent ev){} // TODO : Search Repository and Logout button
 
     @Override
-    public void stateChanged(){};
+    public void stateChanged(){
+        final String username = selectRepositoryViewModel.getState().getUsername();
+        if (username != null && !username.isBlank()){
+            title.setText("Select Repository - " + username);
+        }
+        buildRepositoryButtons();
+        repositoryListPanel.revalidate();
+        repositoryListPanel.repaint();
+    }
+
+    public void buildRepositoryButtons(){
+        // refresh the list panel and the buttons so the old ones do not remain
+        repositoryListPanel.removeAll();
+        buttons.clear();
+
+        // assigns the names to the buttons
+        List<String> repositories = selectRepositoryViewModel.getState().getRepositories();
+        for (String repoURL : repositories){
+            final JButton button = new JButton(repoURL);
+            button.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // makes each button an action listener that calls the execute method whenever its clicked
+            button.addActionListener(
+                    new ActionListener(){
+                        public void actionPerformed(ActionEvent evt){
+                            if (evt.getSource().equals(button) && selectRepositoryController != null){
+                                selectRepositoryController.execute(repoURL);
+                            }
+                        }
+                    });
+            buttons.add(button);
+            repositoryListPanel.add(button);
+        }
+    }
+
+    public void setSelectRepositoryController(SelectRepositoryController controller){
+            this.selectRepositoryController = controller; }
 
 }
