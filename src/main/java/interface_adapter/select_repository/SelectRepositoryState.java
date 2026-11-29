@@ -8,10 +8,12 @@ public class SelectRepositoryState {
 
     private List<String> repositories = new ArrayList<>();
     private String repositoryError;
+    private String ownerUsername;
 
     public SelectRepositoryState(SelectRepositoryState copy){
         repositories = copy.repositories;
         repositoryError = copy.repositoryError;
+        ownerUsername = copy.ownerUsername;
     }
 
     public SelectRepositoryState(){
@@ -25,5 +27,9 @@ public class SelectRepositoryState {
     public String getRepositoryError(){ return repositoryError; }
 
     public void setRepositoryError(String repositoryError){ this.repositoryError = repositoryError; }
+
+    public String getUsername(){ return ownerUsername; }
+
+    public void setUsername(String ownerUsername){ this.ownerUsername = ownerUsername;}
 
 }
