@@ -41,7 +41,7 @@ public class SelectRepositoryInteractor implements SelectRepositoryInputBoundary
 
             // create the output data with the repository name and owner name of the repository that the user selected
             selectRepositoryPresenter.prepareSuccessView(
-                    new SelectRepositoryOutputData(repository.getOwner().getUsername(), repository.getName()));
+                    new SelectRepositoryOutputData(repository.getOwner(), repository.getName()));
 
         }
         // if the DAO crashes, then send a message
