@@ -8,19 +8,24 @@ import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import entity.CommitTree;
+import entity.Repository;
 import entity.User;
 import entity.UserFactory;
+import kotlin.NotImplementedError;
 import okhttp3.Response;
 import use_case.DataAccessException;
+import use_case.display.DisplayDataAccessInterface;
 import use_case.login.LoginUserDataAccessInterface;
 
 /**
  * Data access object for interacting with the real GitHub API
  */
-public class GitHubDataAccessObject implements LoginUserDataAccessInterface {
+public class GitHubDataAccessObject implements LoginUserDataAccessInterface, DisplayDataAccessInterface {
     private final GitHubHTTPClient httpClient;
     private final UserFactory userFactory;
-
+    
+    private Repository repo;
     private User currentUser;
 
     /**
@@ -97,6 +102,12 @@ public class GitHubDataAccessObject implements LoginUserDataAccessInterface {
     @Override
     public void setCurrentUser(User user) {
         currentUser = user;
+    }
+
+    //TODO:IMPLEMENT
+    @Override 
+    public CommitTree getViewingTree() {
+        throw new NotImplementedError("Not implemented at time of writing");
     }
 
     /**
