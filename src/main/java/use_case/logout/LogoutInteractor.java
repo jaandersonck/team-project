@@ -7,13 +7,13 @@ import use_case.select_repository.SelectRepositoryDataAccessInterface;
 public class LogoutInteractor implements LogoutInputBoundary {
     private final LogoutOutputBoundary logoutPresenter;
     private final LogoutTokenDataAccessInterface tokenDataAccessObject;
-    private final LoginUserDataAccessInterface userDataAccessObject;
-    private final SelectRepositoryDataAccessInterface repositoryDataAccessObject;
+    private final LogoutGithubDataAccessInterface userDataAccessObject;
+    private final LogoutRepositoryDataAccessInterface repositoryDataAccessObject;
 
     public LogoutInteractor (LogoutOutputBoundary logoutPresenter,
                              LogoutTokenDataAccessInterface tokenDataAccessObject,
-                             LoginUserDataAccessInterface userDataAccessObject,
-                             SelectRepositoryDataAccessInterface repositoryDataAccessObject){
+                             LogoutGithubDataAccessInterface userDataAccessObject,
+                             LogoutRepositoryDataAccessInterface repositoryDataAccessObject){
 
         this.logoutPresenter = logoutPresenter;
         this.tokenDataAccessObject = tokenDataAccessObject;
