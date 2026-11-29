@@ -2,19 +2,23 @@ package use_case.logout;
 
 import use_case.DataAccessException;
 import use_case.login.LoginUserDataAccessInterface;
+import use_case.select_repository.SelectRepositoryDataAccessInterface;
 
 public class LogoutInteractor implements LogoutInputBoundary {
     private final LogoutOutputBoundary logoutPresenter;
     private final LogoutTokenDataAccessInterface tokenDataAccessObject;
     private final LoginUserDataAccessInterface userDataAccessObject;
+    private final SelectRepositoryDataAccessInterface repositoryDataAccessObject;
 
     public LogoutInteractor (LogoutOutputBoundary logoutPresenter,
                              LogoutTokenDataAccessInterface tokenDataAccessObject,
-                             LoginUserDataAccessInterface userDataAccessObject){
+                             LoginUserDataAccessInterface userDataAccessObject,
+                             SelectRepositoryDataAccessInterface repositoryDataAccessObject){
 
         this.logoutPresenter = logoutPresenter;
         this.tokenDataAccessObject = tokenDataAccessObject;
         this.userDataAccessObject = userDataAccessObject;
+        this.repositoryDataAccessObject = repositoryDataAccessObject;
     }
 
     @Override
@@ -27,6 +31,10 @@ public class LogoutInteractor implements LogoutInputBoundary {
             if(userDataAccessObject != null){
                 userDataAccessObject.setCurrentToken(null);
                 userDataAccessObject.setCurrentUser(null);
+            }
+            // clears the memory of the repository
+            if(repositoryDataAccessObject != null){
+                repositoryDataAccessObject.setCurrentRepository(null);
             }
 
             logoutPresenter.prepareSuccessView();
