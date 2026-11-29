@@ -13,7 +13,8 @@ import use_case.select_repository.SelectRepositoryDataAccessInterface;
  * In memory Select Repository DAO that tests Select repository UC
  */
 
-public class InMemorySelectRepositoryDataAccessObject implements SelectRepositoryDataAccessInterface, LogoutRepositoryDataAccessInterface {
+public class InMemorySelectRepositoryDataAccessObject implements SelectRepositoryDataAccessInterface,
+        LogoutRepositoryDataAccessInterface {
 
     private final Map<String, Repository> repositoryByURL;
 
