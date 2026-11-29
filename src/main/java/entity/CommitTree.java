@@ -5,8 +5,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
+import java.util.HashSet;
+
 import interfaces.GenericCloneable;
 
+/**
+ * CommitTree
+ * <br>Represents a commit history across branches including merges
+ * <br>node is never null unless this tree is false (to be skipped)
+ */
 public class CommitTree implements GenericCloneable<CommitTree> {
     private final String branchName;
     private final Commit node;
@@ -129,5 +136,34 @@ public class CommitTree implements GenericCloneable<CommitTree> {
             }
         }
         return copy;
+    }
+    /**
+     * Finds all branches for the repo represented 
+     * <br>#of branches = repo width
+     * @return the set containing all branches
+    */
+    public HashSet<String> findBranches() {
+        HashSet<String> strs = new HashSet<String>();
+        strs.add(branchName);
+        for(CommitTree tree : branches)
+            strs.addAll(tree.findBranches());
+        strs.addAll(nextCommit.findBranches());
+        return strs;
+    }
+    /**
+     * Finds the depth of the tree
+     * @return the maximum depth of the tree
+    */
+    public int findDepth() {
+        int maxDepth = 0;
+        for(CommitTree b : branches)
+            maxDepth = Math.max(maxDepth, b.findDepth());
+        if(nextCommit == null)
+            return 1 + maxDepth;
+        maxDepth = Math.min(maxDepth, nextCommit.findDepth());
+        return 1 + maxDepth;
+    }
+    public CommitTree findNodeByCommit() {
+        return null;
     }
 }
