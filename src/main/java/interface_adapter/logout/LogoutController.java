@@ -3,7 +3,7 @@ import use_case.logout.LogoutInputBoundary;
 
 public class LogoutController {
 
-    LogoutInputBoundary logoutInteractor;
+    private final LogoutInputBoundary logoutInteractor;
 
     public LogoutController(LogoutInputBoundary logoutInteractor){
         this.logoutInteractor = logoutInteractor;

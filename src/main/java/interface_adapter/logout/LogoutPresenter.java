@@ -46,7 +46,7 @@ public class LogoutPresenter implements LogoutOutputBoundary {
         this.loginViewModel.notifyStateChanged();
 
         // notify the view manager model to switch to login view
-        this.viewManagerModel.setState(loginViewModel.VIEW_NAME);
+        this.viewManagerModel.setState(LoginViewModel.VIEW_NAME);
         this.viewManagerModel.notifyViewChanged();
 
     }
