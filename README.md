@@ -100,16 +100,6 @@ GitHub repo analyzer allows members across a software development team to quickl
 - **Alternative flows:**
 	- A non-existent repository should return an error
 
-### Use Case 8: Search repositories
-- **Story:** US2 · **Actor:** Logged-in user · **Precondition:** the user is logged in (UC1).
-- **Main flow:**
-	1. User enters a search term on the repository selection view and submits.
-	2. The interactor asks the data access object for repositories matching the term.
-	3. The interactor maps the results into a summary table
-	4. The presenter lists the results; choosing one starts UC2.
-- **Alternative flows:**
-	- No matches → "No repositories match".
-
 ### Use Case 4: View the commit tree
 - **Story:** US4 · **Actor:** Logged-in user · **Precondition:** a repository is selected (UC2).
 - **Main flow:**
@@ -153,17 +143,28 @@ GitHub repo analyzer allows members across a software development team to quickl
 	2. The interactor clears the saved token.
 	3. The presenter switches to the login view.
 
+### Use Case 8: Search repositories
+- **Story:** US2 · **Actor:** Logged-in user · **Precondition:** the user is logged in (UC1).
+- **Main flow:**
+	1. User enters a search term on the repository selection view and submits.
+	2. The interactor asks the data access object for repositories matching the term.
+	3. The interactor maps the results into a summary table
+	4. The presenter lists the results; choosing one starts UC2.
+- **Alternative flows:**
+	- No matches → "No repositories match".
+
 ---
 ## Minimal Viable Product (MVP)
 | Team Member | MVP Use Case                    |
 | ----------- | ------------------------------- | 
 | Jack Anderson            | UC1: Log in with a GitHub token   |
-|             | UC1.1: Restore a previous session |
+| Yusuke Ichiba            | UC1.1: Restore a previous session |
 | Yusuke Ichiba            | UC2: Select a repository        |
 | Jason Luo            | UC8: Search repositories   |
 | Taha Tahir            | UC4: View the commit tree      |
 | Jack Anderson| UC4.1: Generate the commit tree|
-|             | UC7: Log Out       |
+| Yusuke Ichiba            | UC7: Log Out       |
+| Jason Luo            | UC6: View open pull requests |
 
 ---
 ## Entities  
