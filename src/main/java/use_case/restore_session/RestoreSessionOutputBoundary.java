@@ -1,4 +1,8 @@
 package use_case.restore_session;
 
-public class RestoreSessionOutputBoundary {
+public interface RestoreSessionOutputBoundary {
+
+    void prepareSuccessView(RestoreSessionOutputData restoreSessionOutputData);
+
+    void prepareFailView(String error);
 }
