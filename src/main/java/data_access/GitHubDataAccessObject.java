@@ -22,13 +22,13 @@ import use_case.logout.LogoutRepositoryDataAccessInterface;
 import use_case.search_repository.SearchRepositoryDataAccessInterface;
 import use_case.search_repository.SearchRepositoryResult;
 import use_case.select_repository.SelectRepositoryDataAccessInterface;
-
+import use_case.restore_session.RestoreSessionGithubDataAccessInterface;
 /**
  * Data access object for interacting with the real GitHub API
  */
 public class GitHubDataAccessObject implements LoginUserDataAccessInterface,
         SelectRepositoryDataAccessInterface, LogoutRepositoryDataAccessInterface,
-        SearchRepositoryDataAccessInterface {
+        SearchRepositoryDataAccessInterface, RestoreSessionGithubDataAccessInterface {
     /**
      * The most repositories to return when asked for a list. GitHub's limit is 100.
      */
