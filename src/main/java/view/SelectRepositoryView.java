@@ -1,5 +1,6 @@
 package view;
 
+import interface_adapter.search_repository.SearchRepositoryController;
 import interface_adapter.select_repository.SelectRepositoryController;
 import interface_adapter.select_repository.SelectRepositoryState;
 import interface_adapter.select_repository.SelectRepositoryViewModel;
@@ -25,6 +26,9 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
     private final List<JButton> buttons = new ArrayList<>();
     private SelectRepositoryController selectRepositoryController;
     private final JLabel title = new JLabel("Select Repository");
+    private SearchRepositoryController searchRepositoryController;
+    private final JTextField searchField = new JTextField(20);
+    private final JButton searchButton = new JButton("Search");
 
     public SelectRepositoryView(SelectRepositoryViewModel selectRepositoryViewModel) {
 
@@ -36,12 +40,27 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         this.add(title);
 
+        final JPanel searchPanel = new JPanel();
+
+        searchPanel.add(searchField);
+        searchPanel.add(searchButton);
+
+        searchButton.addActionListener(this);
+
+        this.add(searchPanel);
+
         repositoryListPanel.setLayout(new BoxLayout(repositoryListPanel, BoxLayout.Y_AXIS));
         this.add(repositoryListPanel);
 
     }
 
-    public void actionPerformed(ActionEvent ev){} // TODO : Search Repository and Logout button
+    @Override // TODO : Logout button
+    public void actionPerformed(ActionEvent ev) {
+        if (ev.getSource() == searchButton && searchRepositoryController != null) {
+            final String searchTerm = searchField.getText();
+            searchRepositoryController.execute(searchTerm);
+        }
+    }
 
     @Override
     public void stateChanged(){
@@ -80,6 +99,10 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
     }
 
     public void setSelectRepositoryController(SelectRepositoryController controller){
-            this.selectRepositoryController = controller; }
+            this.selectRepositoryController = controller;
+    }
 
+    public void setSearchRepositoryController(SearchRepositoryController controller) {
+        this.searchRepositoryController = controller;
+    }
 }
