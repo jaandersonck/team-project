@@ -7,19 +7,24 @@ import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.search_repository.SearchRepositoryController;
+import interface_adapter.search_repository.SearchRepositoryPresenter;
+import interface_adapter.select_repository.RepositorySelectedViewModel;
+import interface_adapter.select_repository.SelectRepositoryController;
+import interface_adapter.select_repository.SelectRepositoryPresenter;
 import interface_adapter.select_repository.SelectRepositoryViewModel;
 import use_case.login.LoginInputBoundary;
 import use_case.login.LoginInteractor;
 import use_case.login.LoginOutputBoundary;
-import use_case.search_repository.SearchRepositoryInputBoundary;
-import use_case.search_repository.SearchRepositoryInputData;
+import use_case.search_repository.*;
+import use_case.select_repository.SelectRepositoryInputBoundary;
+import use_case.select_repository.SelectRepositoryInteractor;
+import use_case.select_repository.SelectRepositoryOutputBoundary;
 import view.LoginView;
 import view.SelectRepositoryView;
 import view.ViewManager;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.Map;
 import java.util.prefs.Preferences;
 
 public class AppBuilder {
@@ -29,7 +34,7 @@ public class AppBuilder {
     final ViewManagerModel viewManagerModel = new ViewManagerModel();
     ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
 
-    final GitHubDataAccessObject userDataAccessObject = new GitHubDataAccessObject(new GitHubHTTPClient(), userFactory);
+    final GitHubDataAccessObject gitHubDataAccessObject = new GitHubDataAccessObject(new GitHubHTTPClient(), userFactory);
     final JavaPrefsTokenDataAccessObject tokenDataAccessObject = new JavaPrefsTokenDataAccessObject(
             Preferences.userRoot().node("JavaPrefsTokenDataAccessObjectTest")
     );
@@ -38,20 +43,14 @@ public class AppBuilder {
     private LoginView loginView;
 
     // shared by the select repository and search repository use cases
-    private final SelectRepositoryViewModel selectRepositoryViewModel = new SelectRepositoryViewModel();
+    private SelectRepositoryViewModel selectRepositoryViewModel;
     private SelectRepositoryView selectRepositoryView;
 
-    // todo: placeholder
-    // todo: this interactor does nothing.
-    class FakeInteractor implements SearchRepositoryInputBoundary {
-        public void execute(SearchRepositoryInputData inputData) {}
-    }
+    // TODO: PLACEHOLDER TO BE REPLACEDBY THE COMMIT TREE VIEW MODEL ONCE WE KNOW WHAT THIS NEEDS
+    private final RepositorySelectedViewModel repositorySelectedViewModel = new RepositorySelectedViewModel();
 
-    // todo: placeholder, using the above fake interactor, allow the login presenter to pretend to call the
-    // todo: search repository use case. THIS NEEDS TO BE UPDATED ONCE THE SEARCHREPOSITORY USE CASE IS
-    // todo: WIRED IN LIKE THE OTHERS BELOW.
-    private final SearchRepositoryController searchRepositoryController =
-            new SearchRepositoryController(new FakeInteractor());
+    // This controller is shared, so we define it as an instance attribute
+    private SearchRepositoryController searchRepositoryController;
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
@@ -73,6 +72,7 @@ public class AppBuilder {
      * @return this builder
      */
     public AppBuilder addSelectRepositoryView() {
+        selectRepositoryViewModel = new SelectRepositoryViewModel();
         selectRepositoryView = new SelectRepositoryView(selectRepositoryViewModel);
         cardPanel.add(selectRepositoryView, SelectRepositoryViewModel.SELECT_REPOSITORY);
         return this;
@@ -87,10 +87,34 @@ public class AppBuilder {
         final LoginOutputBoundary loginOutputBoundary = new LoginPresenter(viewManagerModel,
                 selectRepositoryViewModel, loginViewModel, searchRepositoryController);
         final LoginInputBoundary loginInteractor = new LoginInteractor(
-                userDataAccessObject, tokenDataAccessObject, loginOutputBoundary);
+                gitHubDataAccessObject, tokenDataAccessObject, loginOutputBoundary);
 
         LoginController loginController = new LoginController(loginInteractor);
         loginView.setLoginController(loginController);
+        return this;
+    }
+
+    public AppBuilder addSelectRepositoryUseCase() {
+        final SelectRepositoryOutputBoundary selectRepositoryOutputBoundary = new SelectRepositoryPresenter(
+                selectRepositoryViewModel, repositorySelectedViewModel
+        );
+        final SelectRepositoryInputBoundary selectRepositoryInputBoundary = new SelectRepositoryInteractor(
+                gitHubDataAccessObject, selectRepositoryOutputBoundary);
+
+        SelectRepositoryController selectRepositoryController = new SelectRepositoryController(selectRepositoryInputBoundary);
+
+        selectRepositoryView.setSelectRepositoryController(selectRepositoryController);
+        return this;
+    }
+
+    public AppBuilder addSearchRepositoryUseCase() {
+        final SearchRepositoryOutputBoundary searchRepositoryOutputBoundary = new SearchRepositoryPresenter(selectRepositoryViewModel);
+        final SearchRepositoryInputBoundary searchRepositoryInputBoundary = new SearchRepositoryInteractor(
+                gitHubDataAccessObject, searchRepositoryOutputBoundary);
+
+        searchRepositoryController = new SearchRepositoryController(searchRepositoryInputBoundary);
+
+        selectRepositoryView.setSearchRepositoryController(searchRepositoryController);
         return this;
     }
 
