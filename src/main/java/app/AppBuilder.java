@@ -49,9 +49,6 @@ public class AppBuilder {
     // TODO: PLACEHOLDER TO BE REPLACEDBY THE COMMIT TREE VIEW MODEL ONCE WE KNOW WHAT THIS NEEDS
     private final RepositorySelectedViewModel repositorySelectedViewModel = new RepositorySelectedViewModel();
 
-    // This controller is shared, so we define it as an instance attribute
-    private SearchRepositoryController searchRepositoryController;
-
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
     }
@@ -85,7 +82,7 @@ public class AppBuilder {
      */
     public AppBuilder addLoginUseCase() {
         final LoginOutputBoundary loginOutputBoundary = new LoginPresenter(viewManagerModel,
-                selectRepositoryViewModel, loginViewModel, searchRepositoryController);
+                selectRepositoryViewModel, loginViewModel);
         final LoginInputBoundary loginInteractor = new LoginInteractor(
                 gitHubDataAccessObject, tokenDataAccessObject, loginOutputBoundary);
 
@@ -94,6 +91,10 @@ public class AppBuilder {
         return this;
     }
 
+    /**
+     * Wires up the Select Repository Use case with its presenter, interactor, and controller.
+     * @return this builder
+     */
     public AppBuilder addSelectRepositoryUseCase() {
         final SelectRepositoryOutputBoundary selectRepositoryOutputBoundary = new SelectRepositoryPresenter(
                 selectRepositoryViewModel, repositorySelectedViewModel
@@ -107,12 +108,16 @@ public class AppBuilder {
         return this;
     }
 
+    /**
+     * Wires up Search Repository use case with its presenter, interactor, and controller.
+     * @return this builder
+     */
     public AppBuilder addSearchRepositoryUseCase() {
         final SearchRepositoryOutputBoundary searchRepositoryOutputBoundary = new SearchRepositoryPresenter(selectRepositoryViewModel);
         final SearchRepositoryInputBoundary searchRepositoryInputBoundary = new SearchRepositoryInteractor(
                 gitHubDataAccessObject, searchRepositoryOutputBoundary);
 
-        searchRepositoryController = new SearchRepositoryController(searchRepositoryInputBoundary);
+        SearchRepositoryController searchRepositoryController = new SearchRepositoryController(searchRepositoryInputBoundary);
 
         selectRepositoryView.setSearchRepositoryController(searchRepositoryController);
         return this;

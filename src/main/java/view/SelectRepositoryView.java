@@ -1,5 +1,6 @@
 package view;
 
+import interface_adapter.login.LoginState;
 import interface_adapter.search_repository.SearchRepositoryController;
 import interface_adapter.select_repository.SelectRepositoryController;
 import interface_adapter.select_repository.SelectRepositoryState;
@@ -12,6 +13,8 @@ import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,6 +55,17 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
         repositoryListPanel.setLayout(new BoxLayout(repositoryListPanel, BoxLayout.Y_AXIS));
         this.add(repositoryListPanel);
 
+
+        // Populate the search results with the User's repositories, defined that that's what an empty search term does
+        // for the search case
+        this.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                if (searchRepositoryController != null) {
+                    searchRepositoryController.execute("");
+                }
+            }
+        });
     }
 
     @Override // TODO : Logout button

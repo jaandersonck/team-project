@@ -1,7 +1,6 @@
 package interface_adapter.login;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.search_repository.SearchRepositoryController;
 import interface_adapter.select_repository.SelectRepositoryState;
 import interface_adapter.select_repository.SelectRepositoryViewModel;
 import use_case.login.LoginOutputBoundary;
@@ -15,23 +14,19 @@ public class LoginPresenter implements LoginOutputBoundary {
     private final LoginViewModel loginViewModel;
     private final SelectRepositoryViewModel selectRepositoryViewModel;
     private final ViewManagerModel viewManagerModel;
-    private final SearchRepositoryController searchRepositoryController;
 
     /**
      * Creates the login presenter.
      * @param viewManagerModel switches the active view after a successful login
      * @param selectRepositoryViewModel the view model of the view shown after a successful login
      * @param loginViewModel the login view's view model
-     * @param searchRepositoryController runs the search repository use case to list the user's repositories
      */
     public LoginPresenter(ViewManagerModel viewManagerModel,
                           SelectRepositoryViewModel selectRepositoryViewModel,
-                          LoginViewModel loginViewModel,
-                          SearchRepositoryController searchRepositoryController) {
+                          LoginViewModel loginViewModel) {
         this.viewManagerModel = viewManagerModel;
         this.selectRepositoryViewModel = selectRepositoryViewModel;
         this.loginViewModel = loginViewModel;
-        this.searchRepositoryController = searchRepositoryController;
     }
 
     /**
@@ -49,10 +44,6 @@ public class LoginPresenter implements LoginOutputBoundary {
         final SelectRepositoryState selectRepositoryState = selectRepositoryViewModel.getState();
         selectRepositoryState.setUsername(response.getUsername());
         this.selectRepositoryViewModel.notifyStateChanged();
-
-        // an empty search term returns the user's own repositories, and sets them into the selectRepositoryState's
-        // repository list.
-        this.searchRepositoryController.execute("");
 
         // switch to the select repository view
         this.viewManagerModel.setState(SelectRepositoryViewModel.SELECT_REPOSITORY);
