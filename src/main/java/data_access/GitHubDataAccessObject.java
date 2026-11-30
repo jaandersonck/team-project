@@ -13,11 +13,12 @@ import entity.UserFactory;
 import okhttp3.Response;
 import use_case.DataAccessException;
 import use_case.login.LoginUserDataAccessInterface;
+import use_case.restore_session.RestoreSessionGithubDataAccessInterface;
 
 /**
  * Data access object for interacting with the real GitHub API
  */
-public class GitHubDataAccessObject implements LoginUserDataAccessInterface {
+public class GitHubDataAccessObject implements LoginUserDataAccessInterface, RestoreSessionGithubDataAccessInterface {
     private final GitHubHTTPClient httpClient;
     private final UserFactory userFactory;
 

@@ -6,13 +6,15 @@ import java.util.prefs.Preferences;
 import use_case.DataAccessException;
 import use_case.login.LoginTokenDataAccessInterface;
 import use_case.logout.LogoutTokenDataAccessInterface;
+import use_case.restore_session.RestoreSessionTokenDataAccessInterface;
 
 /**
  * Persists the saved token with {@link java.util.prefs.Preferences}.
  * The token is stored in plain text; tokens should have as narrow
  * a read only scope as possible.
  */
-public class JavaPrefsTokenDataAccessObject implements LoginTokenDataAccessInterface, LogoutTokenDataAccessInterface {
+public class JavaPrefsTokenDataAccessObject implements LoginTokenDataAccessInterface, LogoutTokenDataAccessInterface,
+        RestoreSessionTokenDataAccessInterface {
     private static final String TOKEN_KEY = "githubToken";
 
     private final Preferences preferences;
