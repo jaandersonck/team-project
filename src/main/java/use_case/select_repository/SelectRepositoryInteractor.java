@@ -18,7 +18,9 @@ public class SelectRepositoryInteractor implements SelectRepositoryInputBoundary
     };
 
     /**
-     * executes the select repo use case
+     * executes the select repo use case.
+     * gets the repository that the user selected, and checks if it exists
+     * sets the repository in the DAO so it will know which repository the user is currently viewing
      * @param selectRepositoryInputData input data passed from the controller
      */
     @Override

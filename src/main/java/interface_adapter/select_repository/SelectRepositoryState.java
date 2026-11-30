@@ -3,7 +3,9 @@ package interface_adapter.select_repository;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Includes information that the view model needs can also set and get the username
+ */
 public class SelectRepositoryState {
 
     private List<String> repositories = new ArrayList<>();

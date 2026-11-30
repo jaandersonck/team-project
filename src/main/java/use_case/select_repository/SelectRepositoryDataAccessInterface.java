@@ -5,6 +5,9 @@ import use_case.DataAccessException;
 
 import java.util.List;
 
+/**
+ * getter and setter methods that links interactor and the repository DAO
+ */
 public interface SelectRepositoryDataAccessInterface {
 
     Repository getRepository(String ownerUsername, String repoName)
