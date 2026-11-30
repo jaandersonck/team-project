@@ -6,11 +6,13 @@ import java.util.Map;
 import entity.User;
 import use_case.login.LoginUserDataAccessInterface;
 import use_case.logout.LogoutGithubDataAccessInterface;
+import use_case.restore_session.RestoreSessionGithubDataAccessInterface;
 
 /**
  * A fake data access object that stands in for the GitHub API, for tests and offline use.
  */
-public class InMemoryGithubDataAccessObject implements LoginUserDataAccessInterface, LogoutGithubDataAccessInterface{
+public class InMemoryGithubDataAccessObject implements LoginUserDataAccessInterface, LogoutGithubDataAccessInterface,
+        RestoreSessionGithubDataAccessInterface {
     private final Map<String, User> userByToken;
 
     private String currentToken;
