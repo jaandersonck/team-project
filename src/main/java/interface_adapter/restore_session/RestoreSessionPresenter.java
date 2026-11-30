@@ -58,6 +58,10 @@ public class RestoreSessionPresenter implements RestoreSessionOutputBoundary {
         this.viewManagerModel.notifyViewChanged();
     }
 
+    /**
+     * Prepares the fail view and set the Login view to the viewManager when it fails
+     * @param error the explanation of the failure
+     */
     @Override
     public void prepareFailView(String error) {
         final LoginState loginState = loginViewModel.getState();

@@ -1,5 +1,9 @@
 package use_case.restore_session;
 
+
+/**
+ * Output Data for the Restore Session Use Case
+ */
 public class RestoreSessionOutputData {
 
     private final String username;

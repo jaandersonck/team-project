@@ -9,6 +9,13 @@ public class RestoreSessionInteractor implements RestoreSessionInputBoundary{
     private final RestoreSessionTokenDataAccessInterface tokenDataAccess;
     private final RestoreSessionOutputBoundary restoreSessionPresenter;
 
+    /**
+     * creates restore session interactor
+     * @param userDataAccess retrieves and sets the token that was validated into the GithubDAO
+     * @param tokenDataAccess retrieves the saved token from the JavaPrefsTokenDAO
+     * @param restoreSessionPresenter passes the output data to the presenter when successful and passes
+     *                                fail view if it fails
+     */
     public RestoreSessionInteractor(RestoreSessionGithubDataAccessInterface userDataAccess,
                                     RestoreSessionTokenDataAccessInterface tokenDataAccess,
                                     RestoreSessionOutputBoundary restoreSessionPresenter){
@@ -18,6 +25,12 @@ public class RestoreSessionInteractor implements RestoreSessionInputBoundary{
 
     }
 
+    /**
+     * First retrieves the token from the JavaPrefsTokenDAO
+     * Then Validates the token, and once validated, it sets the token and the user
+     * Prepares the success view
+     * If not successful, it prepares the fail view
+     */
     @Override
     public void execute(){
         // get the token saved
