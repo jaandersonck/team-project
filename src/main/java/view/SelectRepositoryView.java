@@ -1,5 +1,6 @@
 package view;
 
+import interface_adapter.login.LoginState;
 import interface_adapter.logout.LogoutController;
 import interface_adapter.search_repository.SearchRepositoryController;
 import interface_adapter.select_repository.SelectRepositoryController;
