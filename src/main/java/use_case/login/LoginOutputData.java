@@ -9,6 +9,12 @@ public class LoginOutputData {
     private final String name;
     private final String email;
 
+    /**
+     * Creates the output data for a successful login.
+     * @param username the user's GitHub username
+     * @param name the user's display name, or null if not public
+     * @param email the user's email, or null if not public
+     */
     public LoginOutputData(String username, String name, String email) {
         this.username = username;
         this.name = name;
