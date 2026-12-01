@@ -5,6 +5,9 @@ import use_case.DataAccessException;
 
 import java.util.List;
 
+/**
+ * Data access interface for Pull Request UC
+ */
 public interface PullRequestDataAccessInterface {
-    public List<PullRequest> getOpenPullRequests() throws DataAccessException;
+    List<PullRequest> getOpenPullRequests(String owner, String repoName) throws DataAccessException;
 }

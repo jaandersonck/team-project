@@ -1,13 +1,17 @@
 package entity;
 
+import java.time.LocalDate;
+
 /**
- * Internally held representation of a pull request on a git repo
+ * Internally held representation of a pull request on a git repo.
  */
 public class PullRequest {
     private String title;
     private int number;
     private String user;
     private String body;
+    private LocalDate createdAt;
+    private boolean draft;
 
     /**
      * Returns the pull request's title.
@@ -71,5 +75,37 @@ public class PullRequest {
      */
     public void setBody(String body) {
         this.body = body;
+    }
+
+    /**
+     * Returns the date on which the pull request was created.
+     * @return the creation date, or null if it hasn't been set yet
+     */
+    public LocalDate getCreatedAt() {
+        return createdAt;
+    }
+
+    /**
+     * Sets the pull request's creation date.
+     * @param createdAt the creation date
+     */
+    public void setCreatedAt(LocalDate createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    /**
+     * Returns whether the pull request is a draft.
+     * @return true if the pull request is a draft, false otherwise
+     */
+    public boolean isDraft() {
+        return draft;
+    }
+
+    /**
+     * Sets the pull request's draft status.
+     * @param draft whether the pull request is a draft
+     */
+    public void setDraft(boolean draft) {
+        this.draft = draft;
     }
 }
