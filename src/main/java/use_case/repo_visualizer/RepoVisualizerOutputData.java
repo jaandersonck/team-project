@@ -10,7 +10,10 @@ public class RepoVisualizerOutputData {
         for(int y = 0; y < data.graph.length; y++) {
             for(int x = 0; x < data.graph[y].length; x++) {
                 CommitTree dat = data.graph[y][x];
-                panels[y][x] = dat == null? CommitTreeNodePanel.nullPanel() : new CommitTreeNodePanel(dat);
+                if(dat == null)
+                    panels[y][x] = CommitTreeNodePanel.nullPanel();
+                else
+                    panels[y][x] = new CommitTreeNodePanel(dat.getCommit().author, dat.getCommit().message, dat.getCommit().date);
             }
         }
     }
