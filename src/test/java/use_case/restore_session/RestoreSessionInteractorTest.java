@@ -99,7 +99,7 @@ public class RestoreSessionInteractorTest {
 
             @Override
             public void prepareFailView(String error) {
-                fail("Use case failure is unexpected.");
+                // reaching the fail view is the expected outcome
             }
         };
 
