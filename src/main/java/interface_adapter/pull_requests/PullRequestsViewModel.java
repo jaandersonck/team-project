@@ -1,7 +1,5 @@
 package interface_adapter.pull_requests;
 
-import interface_adapter.select_repository.SelectRepositoryViewModelListener;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,7 +11,7 @@ public class PullRequestsViewModel {
 
     private final List<PullRequestsViewModelListener> listeners = new ArrayList<>();
 
-    public static final String SELECT_REPOSITORY = "pull requests";
+    public static final String VIEW_NAME = "pull requests";
 
     private PullRequestsState state = new PullRequestsState();
 
