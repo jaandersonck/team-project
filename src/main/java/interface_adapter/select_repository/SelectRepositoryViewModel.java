@@ -15,12 +15,26 @@ public class SelectRepositoryViewModel {
 
     private SelectRepositoryState state = new SelectRepositoryState();
 
+    /**
+     * @return the state of the select repository
+     */
     public SelectRepositoryState getState(){ return this.state; }
 
+    /**
+     * set the state when the state is changed
+     * @param state is the changed state
+     */
     public void setState(SelectRepositoryState state){ this.state = state; }
 
+    /**
+     * adds the listener to the above list of RepositoryViewModelListener
+     * @param listener is the listener
+     */
     public void addListener(SelectRepositoryViewModelListener listener){ listeners.add(listener); }
 
+    /**
+     * notifies any change in the state of the select repository
+     */
     public void notifyStateChanged(){
         for (SelectRepositoryViewModelListener listener : listeners){
             listener.stateChanged();

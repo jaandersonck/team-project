@@ -4,12 +4,22 @@ import use_case.DataAccessException;
 import use_case.login.LoginUserDataAccessInterface;
 import use_case.select_repository.SelectRepositoryDataAccessInterface;
 
+/**
+ * Interactor for the logout UC
+ */
 public class LogoutInteractor implements LogoutInputBoundary {
     private final LogoutOutputBoundary logoutPresenter;
     private final LogoutTokenDataAccessInterface tokenDataAccessObject;
     private final LogoutGithubDataAccessInterface userDataAccessObject;
     private final LogoutRepositoryDataAccessInterface repositoryDataAccessObject;
 
+    /**
+     * creates the logout interactor
+     * @param logoutPresenter the presenter that updates the view after logout
+     * @param tokenDataAccessObject clears the saved authentication token
+     * @param userDataAccessObject clears the in-memory token and current user
+     * @param repositoryDataAccessObject clears the in-memory selected repository
+     */
     public LogoutInteractor (LogoutOutputBoundary logoutPresenter,
                              LogoutTokenDataAccessInterface tokenDataAccessObject,
                              LogoutGithubDataAccessInterface userDataAccessObject,
@@ -21,6 +31,10 @@ public class LogoutInteractor implements LogoutInputBoundary {
         this.repositoryDataAccessObject = repositoryDataAccessObject;
     }
 
+    /**
+     * Executes the logout use case by clearing saved and in-memory session/repository data
+     * and notifying the presenter of success or failure.
+     */
     @Override
     public void execute(){
         try{

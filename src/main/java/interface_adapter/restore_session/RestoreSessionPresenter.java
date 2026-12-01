@@ -3,34 +3,32 @@ package interface_adapter.restore_session;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.login.LoginState;
 import interface_adapter.login.LoginViewModel;
-import interface_adapter.search_repository.SearchRepositoryController;
 import interface_adapter.select_repository.SelectRepositoryState;
 import interface_adapter.select_repository.SelectRepositoryViewModel;
 import use_case.restore_session.RestoreSessionOutputBoundary;
 import use_case.restore_session.RestoreSessionOutputData;
 
+/**
+ * Presenter of the restore session UC
+ */
 public class RestoreSessionPresenter implements RestoreSessionOutputBoundary {
 
     private final LoginViewModel loginViewModel;
     private final SelectRepositoryViewModel selectRepositoryViewModel;
     private final ViewManagerModel viewManagerModel;
-    private final SearchRepositoryController searchRepositoryController;
 
     /**
      * Creates the restore session presenter.
      * @param viewManagerModel switches the active view after a successful restore session
      * @param selectRepositoryViewModel the view model of the view shown after a successful restore session
      * @param loginViewModel the login view's view model
-     * @param searchRepositoryController runs the search repository use case to list the user's repositories
      */
     public RestoreSessionPresenter(ViewManagerModel viewManagerModel,
                           SelectRepositoryViewModel selectRepositoryViewModel,
-                          LoginViewModel loginViewModel,
-                          SearchRepositoryController searchRepositoryController) {
+                          LoginViewModel loginViewModel) {
         this.viewManagerModel = viewManagerModel;
         this.selectRepositoryViewModel = selectRepositoryViewModel;
         this.loginViewModel = loginViewModel;
-        this.searchRepositoryController = searchRepositoryController;
     }
 
     /**
@@ -48,10 +46,6 @@ public class RestoreSessionPresenter implements RestoreSessionOutputBoundary {
         final SelectRepositoryState selectRepositoryState = selectRepositoryViewModel.getState();
         selectRepositoryState.setUsername(response.getUsername());
         this.selectRepositoryViewModel.notifyStateChanged();
-
-        // an empty search term returns the user's own repositories, and sets them into the selectRepositoryState's
-        // repository list.
-        this.searchRepositoryController.execute("");
 
         // switch to the select repository view
         this.viewManagerModel.setState(SelectRepositoryViewModel.SELECT_REPOSITORY);

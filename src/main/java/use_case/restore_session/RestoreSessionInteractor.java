@@ -3,6 +3,9 @@ package use_case.restore_session;
 import entity.User;
 import use_case.DataAccessException;
 
+/**
+ * Interactor of the restore session UC
+ */
 public class RestoreSessionInteractor implements RestoreSessionInputBoundary{
 
     private final RestoreSessionGithubDataAccessInterface userDataAccess;
