@@ -4,11 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * State for the PullRequest ViewModel.
+ * State for the Pull Requests ViewModel.
  */
 public class PullRequestsState {
+
     private List<PullRequestRow> pullRequests = new ArrayList<>();
-    private String errorMessage;
+    private String errorMessage = "";
 
     public void setErrorMessage(String errorMessage) {
         this.errorMessage = errorMessage;

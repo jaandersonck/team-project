@@ -42,7 +42,7 @@ public class SelectRepositoryPresenter implements SelectRepositoryOutputBoundary
         this.selectRepositoryViewModel.setState(new SelectRepositoryState());
         this.selectRepositoryViewModel.notifyStateChanged();
 
-        this.viewManagerModel.setState(RepositorySelectedViewModel.SELECT_REPOSITORY);
+        this.viewManagerModel.setState(RepositorySelectedViewModel.VIEW_NAME);
         this.viewManagerModel.notifyViewChanged();
 
     }
