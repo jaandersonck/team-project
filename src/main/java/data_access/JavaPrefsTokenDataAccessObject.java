@@ -27,7 +27,7 @@ public class JavaPrefsTokenDataAccessObject implements LoginTokenDataAccessInter
     }
 
     /**
-     * Creates a token store with the given name
+     * Creates a token store at a certain Preferences node
      * @param preferences the node to store the token in
      */
     public JavaPrefsTokenDataAccessObject(Preferences preferences) {

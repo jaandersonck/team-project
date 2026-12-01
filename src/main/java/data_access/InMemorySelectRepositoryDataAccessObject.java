@@ -21,6 +21,10 @@ public class InMemorySelectRepositoryDataAccessObject implements SelectRepositor
     private Repository currentRepository;
     private boolean shouldFail;
 
+    /**
+     * creates the Repository DAO
+     * @param repositoryByURL Map that maps the string of url to the repository object
+     */
     public InMemorySelectRepositoryDataAccessObject(Map<String, Repository> repositoryByURL){
 
         this.repositoryByURL = new HashMap<>(repositoryByURL);
@@ -29,6 +33,13 @@ public class InMemorySelectRepositoryDataAccessObject implements SelectRepositor
 
     }
 
+    /**
+     * returns the repository object obtained from the github api
+     * @param ownerUsername the username of the repository owner
+     * @param repoName the name of the repository
+     * @return the repository
+     * @throws DataAccessException if the github API fails to get the repository this exception is activated
+     */
     @Override
     public Repository getRepository( String ownerUsername, String repoName) throws DataAccessException {
         if (shouldFail){
@@ -38,6 +49,10 @@ public class InMemorySelectRepositoryDataAccessObject implements SelectRepositor
         return repositoryByURL.get(url);
     }
 
+    /**
+     * sets the current selected repository
+     * @param repository is the repository
+     */
     @Override
     public void setCurrentRepository(Repository repository){
         this.currentRepository = repository;
