@@ -3,7 +3,7 @@ package use_case.repo_visualizer;
 import entity.CommitTree;
 
 /**
- * RepoVisualizerOutputData, formatted CommitTree to be converted into panels for the GUI
+ * Formatted CommitTrees to be converted into a final form for the GUI
  * <br> Recall, 2D arrays are organized as (y, x)
  */
 public class RepoVisualizerIntermediaryOutputData {
