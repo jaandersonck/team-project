@@ -1,7 +1,7 @@
 package use_case.select_repository;
 
 /**
- * contains owner's username and repository name that's passed to the presenter
+ * Output data of the select repository UC
  */
 public class SelectRepositoryOutputData {
 
@@ -15,8 +15,14 @@ public class SelectRepositoryOutputData {
 
     }
 
+    /**
+     * @return the repository name
+     */
     public String getRepoName(){ return repoName; }
 
+    /**
+     * @return the owner username
+     */
     public String getOwner(){ return ownerUsername; }
 
 }

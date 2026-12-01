@@ -23,10 +23,13 @@ import java.util.List;
 public class SelectRepositoryView extends JPanel implements ActionListener, SelectRepositoryViewModelListener {
 
     private final SelectRepositoryViewModel selectRepositoryViewModel;
-    private final JPanel repositoryListPanel = new JPanel();
-    private final List<JButton> buttons = new ArrayList<>();
     private SelectRepositoryController selectRepositoryController;
+
+    private final JPanel repositoryListPanel = new JPanel();
+    private final JLabel repositoryErrorField = new JLabel();
+    private final List<JButton> buttons = new ArrayList<>();
     private final JLabel title = new JLabel("Select Repository");
+
     private SearchRepositoryController searchRepositoryController;
     private final JTextField searchField = new JTextField(20);
     private final JButton searchButton = new JButton("Search");
@@ -47,6 +50,7 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
 
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         this.add(title);
+        this.add(repositoryErrorField);
 
         final JPanel searchPanel = new JPanel();
 
@@ -77,7 +81,8 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
     }
 
     /**
-     * once the state is changed, the view will dynamically create the list of buttons with repo names
+     * once the state is changed, the view will dynamically create the list of buttons with repo names and set the text
+     * of the repository error field
      */
     @Override
     public void stateChanged(){
@@ -88,6 +93,8 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
         buildRepositoryButtons();
         repositoryListPanel.revalidate();
         repositoryListPanel.repaint();
+
+        repositoryErrorField.setText(selectRepositoryViewModel.getState().getRepositoryError());
     }
 
     /**
@@ -118,14 +125,26 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
         }
     }
 
+    /**
+     * sets the controller
+     * @param controller controller of the Select repo
+     */
     public void setSelectRepositoryController(SelectRepositoryController controller){
             this.selectRepositoryController = controller;
     }
 
+    /**
+     * sets the controller
+     * @param controller controller of the search repo
+     */
     public void setSearchRepositoryController(SearchRepositoryController controller) {
         this.searchRepositoryController = controller;
     }
 
+    /**
+     * sets the controller
+     * @param controller controller of the logout
+     */
     public void setLogoutController(LogoutController controller){
         this.logoutController = controller;
     }

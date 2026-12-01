@@ -18,8 +18,14 @@ public class SelectRepositoryInputData {
     }
 
 
+    /**
+     * @return the repository name
+     */
     String getRepoName(){ return repoName; }
 
+    /**
+     * @return the owner username
+     */
     String getOwner(){ return ownerUsername; }
 
 }
