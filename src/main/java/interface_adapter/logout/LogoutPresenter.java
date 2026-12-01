@@ -9,12 +9,21 @@ import use_case.logout.LogoutOutputBoundary;
 
 import java.util.ArrayList;
 
+/**
+ * Presenter for the Logout use case
+ */
 public class LogoutPresenter implements LogoutOutputBoundary {
 
     private final SelectRepositoryViewModel selectRepositoryViewModel;
     private final LoginViewModel loginViewModel;
     private final ViewManagerModel viewManagerModel;
 
+    /**
+     * creates the logout presenter
+     * @param selectRepositoryViewModel the view model for the repository selection view
+     * @param loginViewModel the view model for the login vie
+     * @param viewManagerModel switches the active view after logging out
+     */
     public LogoutPresenter (SelectRepositoryViewModel selectRepositoryViewModel,
                             LoginViewModel loginViewModel,
                             ViewManagerModel viewManagerModel){
@@ -23,6 +32,10 @@ public class LogoutPresenter implements LogoutOutputBoundary {
         this.viewManagerModel = viewManagerModel;
     }
 
+    /**
+     * Prepares the view after a successful logout by clearing repository and login state
+     * and switching back to the login view.
+     */
     @Override
     public void prepareSuccessView(){
 
@@ -51,6 +64,11 @@ public class LogoutPresenter implements LogoutOutputBoundary {
 
     }
 
+    /**
+     * Prepares the failure view by storing the error message in the repository state
+     * and notifying observers.
+     * @param errorMessage errorMessage the explanation of the failure
+     */
     @Override
     public void prepareFailView(String errorMessage){
         SelectRepositoryState selectRepositoryState = selectRepositoryViewModel.getState();
