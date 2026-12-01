@@ -10,6 +10,9 @@ public class LoginViewModel {
 
     private final List<LoginViewModelListener> listeners = new ArrayList<>();
 
+    /**
+     * The name the login view is registered under in the view manager.
+     */
     public static final String VIEW_NAME = "log in";
 
     private LoginState state = new LoginState();

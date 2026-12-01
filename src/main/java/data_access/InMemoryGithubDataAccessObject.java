@@ -1,12 +1,17 @@
 package data_access;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+import entity.Repository;
 import entity.User;
+import use_case.DataAccessException;
 import use_case.login.LoginUserDataAccessInterface;
 import use_case.logout.LogoutGithubDataAccessInterface;
 import use_case.restore_session.RestoreSessionGithubDataAccessInterface;
+import use_case.search_repository.SearchRepositoryDataAccessInterface;
+import use_case.search_repository.SearchRepositoryResult;
 
 /**
  * A fake data access object that stands in for the GitHub API, for tests and offline use.

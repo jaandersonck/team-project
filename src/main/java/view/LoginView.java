@@ -26,6 +26,10 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
     private final JButton logIn;
     private LoginController loginController = null;
 
+    /**
+     * Creates the login view and registers it as a listener on the view model.
+     * @param loginViewModel the login view's view model
+     */
     public LoginView(LoginViewModel loginViewModel) {
 
         this.loginViewModel = loginViewModel;
@@ -115,6 +119,10 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
         loginErrorField.setText(loginViewModel.getState().getLoginError());
     }
 
+    /**
+     * Copies the token and stay logged in choice from the state into their fields.
+     * @param state the state to show
+     */
     private void setFields(LoginState state) {
         tokenInputField.setText(state.getToken());
         stayLoggedInCheckBox.setSelected(state.isStayLoggedIn());
