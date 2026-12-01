@@ -12,16 +12,15 @@ import entity.CommitTree;
 import entity.Repository;
 import entity.User;
 import entity.UserFactory;
-import kotlin.NotImplementedError;
 import okhttp3.Response;
 import use_case.DataAccessException;
-import use_case.display.DisplayDataAccessInterface;
 import use_case.login.LoginUserDataAccessInterface;
+import use_case.repo_visualizer.RepoVisualizerDataAccessInterface;
 
 /**
  * Data access object for interacting with the real GitHub API
  */
-public class GitHubDataAccessObject implements LoginUserDataAccessInterface, DisplayDataAccessInterface {
+public class GitHubDataAccessObject implements LoginUserDataAccessInterface, RepoVisualizerDataAccessInterface {
     private final GitHubHTTPClient httpClient;
     private final UserFactory userFactory;
     
@@ -104,10 +103,9 @@ public class GitHubDataAccessObject implements LoginUserDataAccessInterface, Dis
         currentUser = user;
     }
 
-    //TODO:IMPLEMENT
     @Override 
     public CommitTree getViewingTree() {
-        throw new NotImplementedError("Not implemented at time of writing");
+        return repo.getViewingTree();
     }
 
     /**

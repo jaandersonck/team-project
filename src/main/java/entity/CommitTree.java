@@ -32,7 +32,7 @@ public class CommitTree implements GenericCloneable<CommitTree> {
     public CommitTree(String branchName, Commit node) {
         this.branchName = branchName;
         this.node = node;
-        this.branches = new ArrayList<>();
+        branches = new ArrayList<>();
     }
 
     /**
@@ -145,25 +145,64 @@ public class CommitTree implements GenericCloneable<CommitTree> {
     public HashSet<String> findBranches() {
         HashSet<String> strs = new HashSet<String>();
         strs.add(branchName);
-        for(CommitTree tree : branches)
-            strs.addAll(tree.findBranches());
-        strs.addAll(nextCommit.findBranches());
+        if(branches != null)
+            for(CommitTree tree : branches)
+                strs.addAll(tree.findBranches());
+        if(nextCommit != null)
+            strs.addAll(nextCommit.findBranches());
         return strs;
     }
     /**
      * Finds the depth of the tree
+     * <br>Skips the empty node
      * @return the maximum depth of the tree
     */
     public int findDepth() {
+        if (node == null)
+            return nextCommit.findDepth();
         int maxDepth = 0;
         for(CommitTree b : branches)
             maxDepth = Math.max(maxDepth, b.findDepth());
         if(nextCommit == null)
             return 1 + maxDepth;
-        maxDepth = Math.min(maxDepth, nextCommit.findDepth());
+        maxDepth = Math.max(maxDepth, nextCommit.findDepth());
         return 1 + maxDepth;
     }
-    public CommitTree findNodeByCommit() {
+    
+    /**
+     * Finds and returns the CommitTree node whose commit matches the given
+     * @param commit the commit to match
+     * @return CommitTree node with the given commit
+    */
+    public CommitTree findNodeByCommit(Commit commit) {
+        if(commit.equals(node))
+            return this;
+        for (CommitTree commitTree : branches) {
+            CommitTree tree = commitTree.findNodeByCommit(commit);
+            if (tree != null)
+                return tree;
+        }
+        if (nextCommit != null) 
+            return nextCommit.findNodeByCommit(commit);
+        return null;
+    }
+    
+    /**
+     * Finds and returns the CommitTree node whose sha matches the given sha
+     * @param commit the sha to match
+     * @return CommitTree node with the given sha
+    */
+    public CommitTree findNodeByCommit(String commit) {
+        if(node != null)
+            if(node.sha.equals(commit))
+                return this;
+        for (CommitTree commitTree : branches) {
+            CommitTree tree = commitTree.findNodeByCommit(commit);
+            if (tree != null)
+                return tree;
+        }
+        if (nextCommit != null) 
+            return nextCommit.findNodeByCommit(commit);
         return null;
     }
 }
