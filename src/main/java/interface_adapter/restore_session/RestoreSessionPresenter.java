@@ -9,6 +9,9 @@ import interface_adapter.select_repository.SelectRepositoryViewModel;
 import use_case.restore_session.RestoreSessionOutputBoundary;
 import use_case.restore_session.RestoreSessionOutputData;
 
+/**
+ * Presenter of the restore session UC
+ */
 public class RestoreSessionPresenter implements RestoreSessionOutputBoundary {
 
     private final LoginViewModel loginViewModel;
