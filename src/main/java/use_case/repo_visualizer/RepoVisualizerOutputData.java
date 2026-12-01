@@ -1,18 +1,17 @@
 package use_case.repo_visualizer;
 
 import entity.CommitTree;
+import view.CommitTreeNodePanel;
 
-/**
- * RepoVisualizerOutputData, formatted CommitTree to be converted into panels for the GUI
- * <br> Recall, 2D arrays are organized as (y, x)
- */
 public class RepoVisualizerOutputData {
-    public final CommitTree[][] graph;
-    public final int width;
-    public final int height;
-    public RepoVisualizerOutputData(int height, int width) {
-        graph = new CommitTree[height][width];
-        this.width = width;
-        this.height = height;
+    public final CommitTreeNodePanel[][] panels;
+    public RepoVisualizerOutputData(RepoVisualizerIntermediaryOutputData data) {
+        panels = new CommitTreeNodePanel[data.graph.length][data.graph[0].length];
+        for(int y = 0; y < data.graph.length; y++) {
+            for(int x = 0; x < data.graph[y].length; x++) {
+                CommitTree dat = data.graph[y][x];
+                panels[y][x] = dat == null? CommitTreeNodePanel.nullPanel() : new CommitTreeNodePanel(dat);
+            }
+        }
     }
 }

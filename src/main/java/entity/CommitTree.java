@@ -88,7 +88,7 @@ public class CommitTree implements GenericCloneable<CommitTree> {
      * Sets the next newer commit on the same branch. Only {@link CommitTreeFactory} links nodes.
      * @param next the next commit
      */
-    void setNextCommit(CommitTree next) {
+    public void setNextCommit(CommitTree next) {
         this.nextCommit = next;
     }
 
@@ -96,7 +96,7 @@ public class CommitTree implements GenericCloneable<CommitTree> {
      * Adds a branch that splits off at this commit. Only {@link CommitTreeFactory} links nodes.
      * @param branch the first node of the branch
      */
-    void addBranch(CommitTree branch) {
+    public void addBranch(CommitTree branch) {
         branches.add(branch);
     }
 
@@ -142,14 +142,14 @@ public class CommitTree implements GenericCloneable<CommitTree> {
      * <br>#of branches = repo width
      * @return the set containing all branches
     */
-    public HashSet<String> findBranches() {
+    public HashSet<String> findAllBranches() {
         HashSet<String> strs = new HashSet<String>();
         strs.add(branchName);
         if(branches != null)
             for(CommitTree tree : branches)
-                strs.addAll(tree.findBranches());
+                strs.addAll(tree.findAllBranches());
         if(nextCommit != null)
-            strs.addAll(nextCommit.findBranches());
+            strs.addAll(nextCommit.findAllBranches());
         return strs;
     }
     /**
