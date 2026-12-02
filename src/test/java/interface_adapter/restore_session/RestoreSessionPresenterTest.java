@@ -1,9 +1,8 @@
-package interface_adapter.login;
+package interface_adapter.restore_session;
 
 import interface_adapter.ViewManagerModel;
 import interface_adapter.login.LoginState;
 import interface_adapter.login.LoginViewModel;
-import interface_adapter.restore_session.RestoreSessionPresenter;
 import interface_adapter.select_repository.SelectRepositoryViewModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,11 +1,6 @@
-package interface_adapter.login;
+package interface_adapter.select_repository;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.select_repository.RepositorySelectedState;
-import interface_adapter.select_repository.RepositorySelectedViewModel;
-import interface_adapter.select_repository.SelectRepositoryPresenter;
-import interface_adapter.select_repository.SelectRepositoryState;
-import interface_adapter.select_repository.SelectRepositoryViewModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.select_repository.SelectRepositoryOutputData;

@@ -1,6 +1,5 @@
-package interface_adapter.login;
+package interface_adapter.select_repository;
 
-import interface_adapter.select_repository.SelectRepositoryController;
 import org.junit.jupiter.api.Test;
 import use_case.select_repository.SelectRepositoryInputBoundary;
 import use_case.select_repository.SelectRepositoryInputData;
