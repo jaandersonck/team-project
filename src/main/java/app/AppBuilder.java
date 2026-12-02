@@ -45,6 +45,7 @@ public class AppBuilder {
     // shared by the select repository and search repository use cases
     private SelectRepositoryViewModel selectRepositoryViewModel;
     private SelectRepositoryView selectRepositoryView;
+    // todo: add pullrequest view and viewmodel here
 
     // TODO: PLACEHOLDER TO BE REPLACEDBY THE COMMIT TREE VIEW MODEL ONCE WE KNOW WHAT THIS NEEDS
     private final RepositorySelectedViewModel repositorySelectedViewModel = new RepositorySelectedViewModel();
@@ -122,6 +123,9 @@ public class AppBuilder {
         selectRepositoryView.setSearchRepositoryController(searchRepositoryController);
         return this;
     }
+
+    // todo: add logout, restore session use case
+    // todo: add pullrequest view, use case
 
     /**
      * Builds the application window, starting on the login view.
