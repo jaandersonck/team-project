@@ -133,7 +133,9 @@ public class SearchRepositoryInteractorTest {
     }
 
     /**
-     * A data access object whose two methods return different lists, and which records the term searched for.
+     * A data access object which explicitly defines a set of user repos and a set of results for an
+     * arbitrary term. Notably, getRepositoriesByTerm tracks the term so that we can track that it was
+     * passed correctly by the interactor.
      */
     private static class RecordingDataAccessObject implements SearchRepositoryDataAccessInterface {
         String searchedTerm;
