@@ -4,9 +4,13 @@ import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
 import static java.net.HttpURLConnection.HTTP_UNAUTHORIZED;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.DateTimeException;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -15,6 +19,7 @@ import org.json.JSONObject;
 import entity.Repository;
 import entity.User;
 import entity.UserFactory;
+import entity.PullRequest;
 import okhttp3.Response;
 import use_case.DataAccessException;
 import use_case.login.LoginUserDataAccessInterface;
@@ -23,12 +28,17 @@ import use_case.search_repository.SearchRepositoryDataAccessInterface;
 import use_case.search_repository.SearchRepositoryResult;
 import use_case.select_repository.SelectRepositoryDataAccessInterface;
 import use_case.restore_session.RestoreSessionGithubDataAccessInterface;
+import use_case.pull_requests.PullRequestDataAccessInterface;
+
 /**
  * Data access object for interacting with the real GitHub API
  */
-public class GitHubDataAccessObject implements LoginUserDataAccessInterface,
+public class GitHubDataAccessObject implements
+        LoginUserDataAccessInterface,
+        RestoreSessionGithubDataAccessInterface,
+        PullRequestDataAccessInterface,
         SelectRepositoryDataAccessInterface, LogoutRepositoryDataAccessInterface,
-        SearchRepositoryDataAccessInterface, RestoreSessionGithubDataAccessInterface {
+        SearchRepositoryDataAccessInterface {
     /**
      * The most repositories to return when asked for a list. GitHub's limit is 100.
      */
@@ -282,5 +292,65 @@ public class GitHubDataAccessObject implements LoginUserDataAccessInterface,
         catch (IOException | JSONException e) {
             return "";
         }
+    }
+
+    /**
+     * Retrieves all open pull requests from a repository.
+     * @param owner the repository owner's username
+     * @param repoName the repository's name
+     * @return a list of open pull requests
+     * @throws DataAccessException if retrieval fails
+     */
+    @Override
+    public List<PullRequest> getOpenPullRequests(
+            String owner, String repoName) throws DataAccessException {
+
+        final List<PullRequest> pullRequests = new ArrayList<>();
+        final String endpoint = "/repos/" + owner + "/" + repoName + "/pulls";
+
+        int page = 1;
+        int count;
+
+        do {
+            final Map<String, String> query = Map.of(
+                    "state", "open",
+                    "sort", "created",
+                    "direction", "asc",
+                    "per_page", "100",
+                    "page", String.valueOf(page)
+            );
+
+            try (Response response = httpClient.get(endpoint, query)) {
+                requireSuccess(response);
+
+                final JSONArray results = new JSONArray(response.body().string());
+
+                for (int i = 0; i < results.length(); i++) {
+                    final JSONObject json = results.getJSONObject(i);
+                    final PullRequest pr = new PullRequest();
+
+                    pr.setNumber(json.getInt("number"));
+                    pr.setTitle(json.getString("title"));
+                    pr.setUser(json.getJSONObject("user").getString("login"));
+                    pr.setBody(json.optString("body", ""));
+                    pr.setDraft(json.getBoolean("draft"));
+                    pr.setCreatedAt(LocalDate.parse(
+                            json.getString("created_at"),
+                            DateTimeFormatter.ISO_DATE_TIME));
+
+                    pullRequests.add(pr);
+                }
+
+                count = results.length();
+                page++;
+            }
+            catch (IOException | JSONException | DateTimeException e) {
+                throw new DataAccessException(
+                        "Could not retrieve pull requests.", e);
+            }
+
+        } while (count == 100);
+
+        return pullRequests;
     }
 }

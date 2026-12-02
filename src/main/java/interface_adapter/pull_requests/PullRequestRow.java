@@ -1,11 +1,17 @@
 package interface_adapter.pull_requests;
 
 /**
- * Representation of a pull request for the view model.
+ * Represents a pull request displayed in the view
  */
 public class PullRequestRow {
-    private String titleBar;
-    private String body;
+
+    private final String titleBar;
+    private final String body;
+
+    public PullRequestRow(String titleBar, String body) {
+        this.titleBar = titleBar;
+        this.body = body;
+    }
 
     public String getTitleBar() {
         return titleBar;

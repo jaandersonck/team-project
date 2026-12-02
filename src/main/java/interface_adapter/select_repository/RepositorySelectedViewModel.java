@@ -7,7 +7,7 @@ public class RepositorySelectedViewModel {
 
     private final List<RepositorySelectedViewModelListener> listeners = new ArrayList<>();
 
-    public static final String SELECT_REPOSITORY = "repository selected";
+    public static final String VIEW_NAME = "repository selected";
 
     private RepositorySelectedState state = new RepositorySelectedState();
 
