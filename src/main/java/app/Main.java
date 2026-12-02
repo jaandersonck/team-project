@@ -10,12 +10,15 @@ public class Main {
     public static void main(String[] args) {
         AppBuilder appBuilder = new AppBuilder();
         JFrame application = appBuilder
-                // add views and use cases here
-                .addSelectRepositoryView()
                 .addLoginView()
+                .addSelectRepositoryView()
+                .addPullRequestsView()
                 .addSearchRepositoryUseCase()
                 .addSelectRepositoryUseCase()
                 .addLoginUseCase()
+                .addLogoutUseCase()
+                .addPullRequestUseCase()
+                .addRestoreSessionUseCase()
                 .build();
 
         application.pack();
