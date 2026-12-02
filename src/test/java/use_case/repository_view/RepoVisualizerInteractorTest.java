@@ -19,8 +19,8 @@ public class RepoVisualizerInteractorTest {
             public void prepareView(RepoVisualizerOutputData data) { 
                 for(int i = 0; i < data.panels.length; i++) {
                     for(int x = 0; x < data.panels[i].length; x++)
-                        if(data.panels[i][x] != null)
-                            System.out.print(((JLabel)data.panels[i][x].getComponents()[0]).getText()); //pull out identifier from author
+                        if(!data.panels[i][x].isNull())
+                            System.out.print(data.panels[i][x].author); //pull out identifier from author
                     System.out.print("\n");
                 }
             }

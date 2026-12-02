@@ -17,4 +17,7 @@ public class RepoVisualizerOutputDatum {
     public static RepoVisualizerOutputDatum nullDatum() {
         return new RepoVisualizerOutputDatum("", "", null);
     }
+    public boolean isNull() {
+        return author == "" && message == "" && date == null;
+    }
 }
