@@ -3,6 +3,7 @@ package entity;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -137,6 +138,49 @@ class CommitTreeFactoryTest {
         CommitTree wip = find(mainLine, "C").getBranches().get(0);
         assertEquals(List.of("W1"), line(wip));
         assertEquals("wip", wip.getBranchName());
+    }
+
+    @Test
+    void multipleBranchListsBuildOneTree() {
+        // each branch's commits as GitHub would list them: everything reachable from its head,
+        // so commits shared between branches repeat across lists
+        LinkedHashMap<String, Collection<Commit>> commitsByBranch = new LinkedHashMap<String, Collection<Commit>>();
+        commitsByBranch.put("main", mainHistory()); // default branch, so placed first
+        commitsByBranch.put("feature-login", List.of(
+                commit("A"),
+                commit("B", "A"),
+                commit("F1", "B"),
+                commit("F2", "F1")
+        ));
+        commitsByBranch.put("wip", List.of(
+                commit("A"),
+                commit("B", "A"),
+                commit("C", "B"),
+                commit("W1", "C")
+        ));
+
+        CommitTree root = factory.generateCommitTree(commitsByBranch);
+
+        // the same structure as drawn above sampleHistory, with each head found from its own list
+        assertTrue(root.isFakeRoot());
+        assertEquals(1, root.getBranches().size());
+
+        CommitTree mainLine = root.getBranches().get(0);
+        assertEquals(List.of("A", "B", "C", "M"), line(mainLine));
+        assertEquals("main", mainLine.getBranchName());
+        assertEquals("main", find(mainLine, "M").getBranchName());
+
+        CommitTree feature = find(mainLine, "B").getBranches().get(0);
+        assertEquals(List.of("F1", "F2"), line(feature));
+        assertEquals("feature-login", feature.getBranchName());
+        assertEquals("feature-login", feature.getNextCommit().getBranchName());
+
+        CommitTree wip = find(mainLine, "C").getBranches().get(0);
+        assertEquals(List.of("W1"), line(wip));
+        assertEquals("wip", wip.getBranchName());
+
+        // repeated commits only appear in the tree once
+        assertEquals(7, countCommits(root));
     }
 
     @Test

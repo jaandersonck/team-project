@@ -22,7 +22,7 @@ public class LoginInputData {
      * Returns the token to log in with.
      * @return the token
      */
-    String getToken() {
+    public String getToken() {
         return token;
     }
 
@@ -30,5 +30,5 @@ public class LoginInputData {
      * Returns whether the user chose to stay logged in.
      * @return true if the token should be saved; false otherwise
      */
-    boolean isStayLoggedIn() { return stayLoggedIn; }
+    public boolean isStayLoggedIn() { return stayLoggedIn; }
 }

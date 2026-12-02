@@ -1,11 +1,13 @@
 package data_access;
 
 import use_case.login.LoginTokenDataAccessInterface;
+import use_case.restore_session.RestoreSessionTokenDataAccessInterface;
 
 /**
  * Stores the saved token in memory, for testing without touching the real preferences store.
  */
-public class InMemoryTokenDataAccessObject implements LoginTokenDataAccessInterface {
+public class InMemoryTokenDataAccessObject implements LoginTokenDataAccessInterface,
+        RestoreSessionTokenDataAccessInterface {
     private String token;
 
     /**
