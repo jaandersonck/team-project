@@ -11,8 +11,10 @@ import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
 public class RepoVisualizerInteractor implements RepoVisualizerInputBoundary {
 
     private RepoVisualizerOutputBoundary presenter;
-    public RepoVisualizerInteractor(RepoVisualizerOutputBoundary presenter) {
+    private RepoVisualizerDataAccessInterface data;
+    public RepoVisualizerInteractor(RepoVisualizerOutputBoundary presenter, RepoVisualizerDataAccessInterface data) {
         this.presenter = presenter;
+        this.data = data;
     }
     /**
      * Produces a graph by which may be turned into a GUI panel by a presenter
@@ -20,7 +22,7 @@ public class RepoVisualizerInteractor implements RepoVisualizerInputBoundary {
      * @see use_case.repo_visualizer.RepoVisualizerInputBoundary#execute(use_case.repo_visualizer.RepoVisualizerDataAccessInterface)
      */
     @Override 
-    public void execute(RepoVisualizerDataAccessInterface data) {
+    public void execute() {
         CommitTree viewing = data.getViewingTree();
         //Depth defines the "height" of the repo (ie how many commits deep the furthest branch goes)
         //the number of branches defines the "width," each branch needs a separate column, 1 is added to account for the empty node

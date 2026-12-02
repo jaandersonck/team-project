@@ -24,12 +24,12 @@ public class RepoVisualizerInteractorTest {
                     System.out.print("\n");
                 }
             }
-        });
-        interactor.execute(new RepoVisualizerDataAccessInterface() {
+        }, new RepoVisualizerDataAccessInterface() {
             @Override
             public CommitTree getViewingTree() {
                 return TestDataCreator.genTestTree();
             }   
         });
+        interactor.execute();
     }
 }
