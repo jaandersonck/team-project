@@ -1,6 +1,6 @@
 package use_case.restore_session;
 
-import data_access.InMemoryGithubDataAccessObject;
+import data_access.InMemoryUserDataAccessObject;
 import data_access.InMemoryTokenDataAccessObject;
 import entity.UserFactory;
 import entity.User;
@@ -18,7 +18,7 @@ public class RestoreSessionInteractorTest {
         UserFactory factory = new UserFactory();
         User user = factory.create("paul100", "Paul", "paul@hotmail.com");
 
-        RestoreSessionGithubDataAccessInterface fakeAPI = new InMemoryGithubDataAccessObject(
+        RestoreSessionGithubDataAccessInterface fakeAPI = new InMemoryUserDataAccessObject(
                 Map.of("paul_token_ssss", user));
 
         // Begin
@@ -51,7 +51,7 @@ public class RestoreSessionInteractorTest {
         UserFactory factory = new UserFactory();
         User user = factory.create("paul100", "Paul", "paul@hotmail.com");
 
-        RestoreSessionGithubDataAccessInterface fakeAPI = new InMemoryGithubDataAccessObject(
+        RestoreSessionGithubDataAccessInterface fakeAPI = new InMemoryUserDataAccessObject(
                 Map.of("paul_token_ssss", user));
 
         // Begin
@@ -83,7 +83,7 @@ public class RestoreSessionInteractorTest {
         UserFactory factory = new UserFactory();
         User user = factory.create("paul100", "Paul", "paul@hotmail.com");
 
-        RestoreSessionGithubDataAccessInterface fakeAPI = new InMemoryGithubDataAccessObject(
+        RestoreSessionGithubDataAccessInterface fakeAPI = new InMemoryUserDataAccessObject(
                 Map.of("paul_token_ssss", user));
 
         // Begin
