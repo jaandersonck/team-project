@@ -1,8 +1,6 @@
 package use_case.logout;
 
 import use_case.DataAccessException;
-import use_case.login.LoginUserDataAccessInterface;
-import use_case.select_repository.SelectRepositoryDataAccessInterface;
 
 /**
  * Interactor for the logout UC
