@@ -11,6 +11,10 @@ import interface_adapter.logout.LogoutPresenter;
 import interface_adapter.pull_requests.PullRequestController;
 import interface_adapter.pull_requests.PullRequestPresenter;
 import interface_adapter.pull_requests.PullRequestsViewModel;
+import interface_adapter.repo_viewer.RepoViewController;
+import interface_adapter.repo_viewer.RepoViewModel;
+import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
+import interface_adapter.repo_viewer.RepoVisualizerPresenter;
 import interface_adapter.restore_session.RestoreSessionController;
 import interface_adapter.restore_session.RestoreSessionPresenter;
 import interface_adapter.search_repository.SearchRepositoryController;
@@ -24,6 +28,8 @@ import use_case.login.LoginInteractor;
 import use_case.login.LoginOutputBoundary;
 import use_case.logout.LogoutInteractor;
 import use_case.pull_requests.PullRequestInteractor;
+import use_case.repo_visualizer.RepoVisualizerInputBoundary;
+import use_case.repo_visualizer.RepoVisualizerInteractor;
 import use_case.restore_session.RestoreSessionInteractor;
 import use_case.search_repository.*;
 import use_case.select_repository.SelectRepositoryInputBoundary;
@@ -31,6 +37,7 @@ import use_case.select_repository.SelectRepositoryInteractor;
 import use_case.select_repository.SelectRepositoryOutputBoundary;
 import view.LoginView;
 import view.PullRequestsView;
+import view.RepoView;
 import view.SelectRepositoryView;
 import view.ViewManager;
 
@@ -58,6 +65,10 @@ public class AppBuilder {
     private SelectRepositoryView selectRepositoryView;
     private PullRequestsViewModel pullRequestsViewModel;
     private RestoreSessionController restoreSessionController;
+
+    //Repository view
+    private RepoView repositoryView;
+    private RepoViewModel repoViewModel;
 
     // The select-repository presenter publishes successful selections through this model.
     private final RepositorySelectedViewModel repositorySelectedViewModel = new RepositorySelectedViewModel();
@@ -133,6 +144,18 @@ public class AppBuilder {
         SearchRepositoryController searchRepositoryController = new SearchRepositoryController(searchRepositoryInputBoundary);
 
         selectRepositoryView.setSearchRepositoryController(searchRepositoryController);
+        return this;
+    }
+    /**
+     * Wires up the Repository View (repo view) use case 
+     * @return this builder
+     */
+    public AppBuilder addRepositoryViewUseCase() {
+        repoViewModel = new RepoViewModel();
+        repositoryView = new RepoView(repoViewModel);
+        final RepoVisualizerOutputBoundary viewOutput = new RepoVisualizerPresenter(viewManagerModel, repoViewModel);
+        final RepoVisualizerInputBoundary viewInput = new RepoVisualizerInteractor(viewOutput, gitHubDataAccessObject);
+        repositoryView.setController(new RepoViewController(viewInput));
         return this;
     }
 
