@@ -1,7 +1,5 @@
 package use_case.repository_view;
 
-import javax.swing.JLabel;
-
 import org.junit.jupiter.api.Test;
 
 import auxillary_test_classes.TestDataCreator;

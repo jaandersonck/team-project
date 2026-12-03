@@ -1,33 +1,27 @@
 package view;
 
-import java.util.Date;
+import java.awt.Font;
 
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 /**
- * CommitTreeNodePanel, panel that displays commit data
-*/
+ * Panel that displays commit data
+ */
 public class CommitTreeNodePanel extends JPanel {
 
-    public CommitTreeNodePanel(String author, String message, Date date) {
+    public CommitTreeNodePanel(String author, String message, String date) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        add(new JLabel(author));
-        add(new JLabel(message));
-        if(date != null) //this is largely for testing purposes
-            add(new JLabel(date.toString()));
-        else 
-            add(new JLabel(""));
-    }
-    private CommitTreeNodePanel() {
-        this("", "", null);
-    }
-    /**
-     * Meant to fill space to square out view
-     * @return empty panel
-     */
-    public static CommitTreeNodePanel nullPanel() {
-        return new CommitTreeNodePanel();
+        JLabel[] fields = {
+            new JLabel(author),
+            new JLabel(message),
+            new JLabel(date)
+        };
+        //Text must be monospaced for correct formatting
+        for (JLabel field : fields) {
+            field.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+            add(field);
+        }
     }
 }
