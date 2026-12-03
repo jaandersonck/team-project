@@ -5,11 +5,14 @@ import java.util.Map;
 
 import entity.User;
 import use_case.login.LoginUserDataAccessInterface;
+import use_case.logout.LogoutGithubDataAccessInterface;
+import use_case.restore_session.RestoreSessionGithubDataAccessInterface;
 
 /**
  * A fake data access object that stands in for the GitHub API, for tests and offline use.
  */
-public class InMemoryGithubDataAccessObject implements LoginUserDataAccessInterface {
+public class InMemoryUserDataAccessObject implements LoginUserDataAccessInterface, LogoutGithubDataAccessInterface,
+        RestoreSessionGithubDataAccessInterface {
     private final Map<String, User> userByToken;
 
     private String currentToken;
@@ -19,7 +22,7 @@ public class InMemoryGithubDataAccessObject implements LoginUserDataAccessInterf
      * Creates a fake GitHub that knows the given users.
      * @param userByToken each token mapped to the user it belongs to
      */
-    public InMemoryGithubDataAccessObject(Map<String, User> userByToken) {
+    public InMemoryUserDataAccessObject(Map<String, User> userByToken) {
         this.userByToken = new HashMap<>(userByToken);
     }
 

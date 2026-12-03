@@ -1,10 +1,18 @@
 package data_access;
 
+import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
 import static java.net.HttpURLConnection.HTTP_UNAUTHORIZED;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.DateTimeException;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
+
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -12,20 +20,40 @@ import entity.CommitTree;
 import entity.Repository;
 import entity.User;
 import entity.UserFactory;
+import entity.PullRequest;
 import okhttp3.Response;
 import use_case.DataAccessException;
 import use_case.login.LoginUserDataAccessInterface;
 import use_case.repo_visualizer.RepoVisualizerDataAccessInterface;
+import use_case.logout.LogoutGithubDataAccessInterface;
+import use_case.logout.LogoutRepositoryDataAccessInterface;
+import use_case.search_repository.SearchRepositoryDataAccessInterface;
+import use_case.search_repository.SearchRepositoryResult;
+import use_case.select_repository.SelectRepositoryDataAccessInterface;
+import use_case.restore_session.RestoreSessionGithubDataAccessInterface;
+import use_case.pull_requests.PullRequestDataAccessInterface;
 
 /**
  * Data access object for interacting with the real GitHub API
  */
 public class GitHubDataAccessObject implements LoginUserDataAccessInterface, RepoVisualizerDataAccessInterface {
+public class GitHubDataAccessObject implements
+        LoginUserDataAccessInterface,
+        RestoreSessionGithubDataAccessInterface,
+        PullRequestDataAccessInterface,
+        SelectRepositoryDataAccessInterface, LogoutGithubDataAccessInterface, LogoutRepositoryDataAccessInterface,
+        SearchRepositoryDataAccessInterface {
+    /**
+     * The most repositories to return when asked for a list. GitHub's limit is 100.
+     */
+    private static final int RESULT_LIMIT = 100;
+
     private final GitHubHTTPClient httpClient;
     private final UserFactory userFactory;
     
     private Repository repo;
     private User currentUser;
+    private Repository repository;
 
     /**
      * Creates a data access object that talks to GitHub through the given client.
@@ -117,6 +145,139 @@ public class GitHubDataAccessObject implements LoginUserDataAccessInterface, Rep
     }
 
     /**
+     * Fetches a repository from GitHub by its owner and name, i.e. the part of its URL after github.com.
+     * @param ownerUsername the user or organization that owns the repository
+     * @param repoName the repository's name
+     * @return the repository, or null if it doesn't exist or the session's token can't see it
+     * @throws DataAccessException if GitHub could not be reached, or returned another error
+     */
+    @Override
+    public Repository getRepository(String ownerUsername, String repoName) throws DataAccessException {
+        // if ownerUsername, or repoName contain a slash or are empty,
+        // this would mess up the request
+        if (invalidPathSegment(ownerUsername) || invalidPathSegment(repoName)) {
+            return null;
+        }
+
+        try (Response response = httpClient.get("/repos/" + ownerUsername + "/" + repoName, Map.of())) {
+            if (response.code() == HTTP_NOT_FOUND) {
+                return null;
+            }
+            requireSuccess(response);
+
+            final JSONObject repo = new JSONObject(response.body().string());
+            // use GitHub's spelling of the username, may include case that we don't have
+            return new Repository(repo.getString("name"), repo.getJSONObject("owner").getString("login"));
+        }
+        catch (IOException e) {
+            throw new DataAccessException("Could not reach the GitHub API.", e);
+        }
+        catch (JSONException e) {
+            throw new DataAccessException("GitHub API returned an unexpected repository.", e);
+        }
+    }
+
+    /**
+     * Set the repository the user is currently working with.
+     * @param repository the repository to mark as current, or null to clear it
+     */
+    @Override
+    public void setCurrentRepository(Repository repository) {
+        this.repository = repository;
+    }
+
+    /**
+     * Return the repository the user is currently working with.
+     * @return the current repository, or null if none has been selected
+     */
+    public Repository getCurrentRepository() {
+        return repository;
+    }
+
+    /**
+     * Return repositories owned by the logged in user, public and private. Note: these are limited
+     * by RESULT_LIMIT, and in alphabetical order by github api, so this may not be an exhaustive list
+     * of the user's repositories.
+     * @return up to RESULT_LIMIT of the user's own repositories, in whatever order they were given
+     * from the api.
+     * @throws DataAccessException if GitHub could not be reached, or another error
+     */
+    @Override
+    public List<SearchRepositoryResult> getAccessibleRepositories() throws DataAccessException {
+        final Map<String, String> query = Map.of(
+                "affiliation", "owner",
+                "per_page", String.valueOf(RESULT_LIMIT));
+        try (Response response = httpClient.get("/user/repos", query)) {
+            requireSuccess(response);
+
+            return toSearchResults(new JSONArray(response.body().string()));
+        }
+        catch (IOException e) {
+            throw new DataAccessException("Could not reach the GitHub API.", e);
+        }
+        catch (JSONException e) {
+            throw new DataAccessException("GitHub API returned an unexpected repository list.", e);
+        }
+    }
+
+    /**
+     * Searches all of GitHub for repositories matching a term, returning at most
+     * RESULT_LIMIT of them.
+     * @param term the search query
+     * @return the best matches, in GitHub's order, or an empty list
+     * @throws DataAccessException if GitHub could not be reached, or returned another error
+     */
+    @Override
+    public List<SearchRepositoryResult> getRepositoriesByTerm(String term) throws DataAccessException {
+        if (term == null || term.isBlank()) {
+            return new ArrayList<>();
+        }
+
+        final Map<String, String> query = Map.of(
+                "q", term.trim(),
+                "per_page", String.valueOf(RESULT_LIMIT));
+        try (Response response = httpClient.get("/search/repositories", query)) {
+            requireSuccess(response);
+
+            final JSONObject results = new JSONObject(response.body().string());
+            return toSearchResults(results.getJSONArray("items"));
+        }
+        catch (IOException e) {
+            throw new DataAccessException("Could not reach the GitHub API.", e);
+        }
+        catch (JSONException e) {
+            throw new DataAccessException("GitHub API returned unexpected search results.", e);
+        }
+    }
+
+    /**
+     * Converts GitHub's JSON repository objects into search results per SearchRepository use case's
+     * requirements.
+     * @param repositories an array of GitHub repository objects
+     * @return one result per repository, in the same order
+     * @throws JSONException if a repository is missing its name or owner
+     */
+    private List<SearchRepositoryResult> toSearchResults(JSONArray repositories) {
+        final List<SearchRepositoryResult> results = new ArrayList<>();
+        for (int i = 0; i < repositories.length(); i++) {
+            final JSONObject repo = repositories.getJSONObject(i);
+            results.add(new SearchRepositoryResult(
+                    repo.getJSONObject("owner").getString("login"), repo.getString("name")));
+        }
+        return results;
+    }
+
+    /**
+     * Check that the given value is nonempty, and doesn't contain slashes that could mess up the
+     * meaning of a request.
+     * @param value the owner or repository name to check
+     * @return true if the value is non-empty and contains no slash
+     */
+    private boolean invalidPathSegment(String value) {
+        return value == null || value.isEmpty() || value.contains("/");
+    }
+
+    /**
      * Simple wrapper to check for failure based on the http status code: anything that's
      * not 2xx is an error.
      * @param response the response to check
@@ -141,5 +302,65 @@ public class GitHubDataAccessObject implements LoginUserDataAccessInterface, Rep
         catch (IOException | JSONException e) {
             return "";
         }
+    }
+
+    /**
+     * Retrieves all open pull requests from a repository.
+     * @param owner the repository owner's username
+     * @param repoName the repository's name
+     * @return a list of open pull requests
+     * @throws DataAccessException if retrieval fails
+     */
+    @Override
+    public List<PullRequest> getOpenPullRequests(
+            String owner, String repoName) throws DataAccessException {
+
+        final List<PullRequest> pullRequests = new ArrayList<>();
+        final String endpoint = "/repos/" + owner + "/" + repoName + "/pulls";
+
+        int page = 1;
+        int count;
+
+        do {
+            final Map<String, String> query = Map.of(
+                    "state", "open",
+                    "sort", "created",
+                    "direction", "asc",
+                    "per_page", "100",
+                    "page", String.valueOf(page)
+            );
+
+            try (Response response = httpClient.get(endpoint, query)) {
+                requireSuccess(response);
+
+                final JSONArray results = new JSONArray(response.body().string());
+
+                for (int i = 0; i < results.length(); i++) {
+                    final JSONObject json = results.getJSONObject(i);
+                    final PullRequest pr = new PullRequest();
+
+                    pr.setNumber(json.getInt("number"));
+                    pr.setTitle(json.getString("title"));
+                    pr.setUser(json.getJSONObject("user").getString("login"));
+                    pr.setBody(json.optString("body", ""));
+                    pr.setDraft(json.getBoolean("draft"));
+                    pr.setCreatedAt(LocalDate.parse(
+                            json.getString("created_at"),
+                            DateTimeFormatter.ISO_DATE_TIME));
+
+                    pullRequests.add(pr);
+                }
+
+                count = results.length();
+                page++;
+            }
+            catch (IOException | JSONException | DateTimeException e) {
+                throw new DataAccessException(
+                        "Could not retrieve pull requests.", e);
+            }
+
+        } while (count == 100);
+
+        return pullRequests;
     }
 }

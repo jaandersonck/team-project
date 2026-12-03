@@ -1,14 +1,26 @@
 package data_access;
 
 import use_case.login.LoginTokenDataAccessInterface;
+import use_case.restore_session.RestoreSessionTokenDataAccessInterface;
 
-public class InMemoryTokenDataAccessObject implements LoginTokenDataAccessInterface {
+/**
+ * Stores the saved token in memory, for testing without touching the real preferences store.
+ */
+public class InMemoryTokenDataAccessObject implements LoginTokenDataAccessInterface,
+        RestoreSessionTokenDataAccessInterface {
     private String token;
 
+    /**
+     * Creates a token store that starts with the given token saved.
+     * @param token the token to start with
+     */
     public InMemoryTokenDataAccessObject(String token) {
         this.token = token;
     }
 
+    /**
+     * Creates a token store with no saved token.
+     */
     public InMemoryTokenDataAccessObject() {
         token = "";
     }

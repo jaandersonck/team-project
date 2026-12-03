@@ -3,6 +3,9 @@ package interface_adapter.search_repository;
 import java.util.ArrayList;
 import java.util.List;
 
+import interface_adapter.select_repository.SelectRepositoryState;
+import interface_adapter.select_repository.SelectRepositoryViewModel;
+
 import use_case.search_repository.SearchRepositoryOutputBoundary;
 import use_case.search_repository.SearchRepositoryOutputData;
 import use_case.search_repository.SearchRepositoryResult;
@@ -10,11 +13,12 @@ import use_case.search_repository.SearchRepositoryResult;
 /**
  * The Presenter for Search Repository UC
  */
-public class SearchRepositoryPresenter implements SearchRepositoryOutputBoundary {
+public class SearchRepositoryPresenter
+        implements SearchRepositoryOutputBoundary {
 
-    private final SearchRepositoryViewModelUpdater viewModel;
+    private final SelectRepositoryViewModel viewModel;
 
-    public SearchRepositoryPresenter(SearchRepositoryViewModelUpdater viewModel) {
+    public SearchRepositoryPresenter(SelectRepositoryViewModel viewModel) {
         this.viewModel = viewModel;
     }
 
@@ -27,11 +31,21 @@ public class SearchRepositoryPresenter implements SearchRepositoryOutputBoundary
             repositoryNames.add(repo.getOwner() + "/" + repo.getName());
         }
 
-        viewModel.showSearchResults(repositoryNames);
+        final SelectRepositoryState state = viewModel.getState();
+
+        state.setRepositories(repositoryNames);
+        state.setRepositoryError("");
+
+        viewModel.notifyStateChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        viewModel.showSearchError(errorMessage);
+
+        final SelectRepositoryState state = viewModel.getState();
+
+        state.setRepositoryError(errorMessage);
+
+        viewModel.notifyStateChanged();
     }
 }

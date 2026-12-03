@@ -25,6 +25,9 @@ public class Repository {
         this.name = name;
         this.owner = owner;
     }
+    public String getName(){ return name; }
+
+    public String getOwner(){ return owner; }
 
     /**
      * Returns the repository's full commit tree, as fetched.

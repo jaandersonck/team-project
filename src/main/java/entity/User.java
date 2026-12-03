@@ -20,15 +20,27 @@ public class User {
         this.name = name;
         this.email = email;
     }
-
+    
+    /**
+     * Returns the user's GitHub username.
+     * @return the username
+     */
     public String getUsername() {
         return username;
     }
 
+    /**
+     * Returns the user's display name.
+     * @return the name, or null if not public
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * Returns the user's email.
+     * @return the email, or null if not public
+     */
     public String getEmail() {
         return email;
     }

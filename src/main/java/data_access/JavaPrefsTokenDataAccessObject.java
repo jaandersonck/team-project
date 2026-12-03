@@ -5,13 +5,16 @@ import java.util.prefs.Preferences;
 
 import use_case.DataAccessException;
 import use_case.login.LoginTokenDataAccessInterface;
+import use_case.logout.LogoutTokenDataAccessInterface;
+import use_case.restore_session.RestoreSessionTokenDataAccessInterface;
 
 /**
  * Persists the saved token with {@link java.util.prefs.Preferences}.
  * The token is stored in plain text; tokens should have as narrow
  * a read only scope as possible.
  */
-public class JavaPrefsTokenDataAccessObject implements LoginTokenDataAccessInterface {
+public class JavaPrefsTokenDataAccessObject implements LoginTokenDataAccessInterface, LogoutTokenDataAccessInterface,
+        RestoreSessionTokenDataAccessInterface {
     private static final String TOKEN_KEY = "githubToken";
 
     private final Preferences preferences;
@@ -24,7 +27,7 @@ public class JavaPrefsTokenDataAccessObject implements LoginTokenDataAccessInter
     }
 
     /**
-     * Creates a token store with the given name
+     * Creates a token store at a certain Preferences node
      * @param preferences the node to store the token in
      */
     public JavaPrefsTokenDataAccessObject(Preferences preferences) {
@@ -54,6 +57,7 @@ public class JavaPrefsTokenDataAccessObject implements LoginTokenDataAccessInter
      * Removes the saved token, e.g. on logout.
      * @throws DataAccessException if the change could not be written to the preferences store
      */
+    @Override
     public void clear() throws DataAccessException {
         preferences.remove(TOKEN_KEY);
         flush();
