@@ -15,6 +15,7 @@ public class Main {
                 .addPullRequestsView()
                 .addSearchRepositoryUseCase()
                 .addSelectRepositoryUseCase()
+                .addRepositoryViewUseCase()
                 .addLoginUseCase()
                 .addLogoutUseCase()
                 .addPullRequestUseCase()

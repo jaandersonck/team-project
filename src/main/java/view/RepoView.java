@@ -1,10 +1,15 @@
 package view;
 
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
+
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import interface_adapter.repo_viewer.CommitInfo;
+import interface_adapter.repo_viewer.RepoViewController;
 import interface_adapter.repo_viewer.RepoViewModel;
 import interface_adapter.repo_viewer.RepoViewModelListener;
 
@@ -14,11 +19,26 @@ import interface_adapter.repo_viewer.RepoViewModelListener;
 public class RepoView extends JFrame implements RepoViewModelListener {
     private RepoViewModel model;
     private JPanel[] rows;
+    private RepoViewController controller;
 
     public RepoView(RepoViewModel model) {
         this.model = model;
         model.addListener(this);
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                if(controller != null)
+                    controller.execute();
+            }
+        });
         constructView();
+    }
+    /**
+     * Changes the controller to the one provided
+     * @param controller The controller to be used
+     */
+    public void setController(RepoViewController controller) {
+        this.controller = controller;
     }
     /**
      * Uses the view model to manufacture the repository view
