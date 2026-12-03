@@ -16,6 +16,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import entity.CommitTree;
 import entity.Repository;
 import entity.User;
 import entity.UserFactory;
@@ -23,6 +24,7 @@ import entity.PullRequest;
 import okhttp3.Response;
 import use_case.DataAccessException;
 import use_case.login.LoginUserDataAccessInterface;
+import use_case.repo_visualizer.RepoVisualizerDataAccessInterface;
 import use_case.logout.LogoutGithubDataAccessInterface;
 import use_case.logout.LogoutRepositoryDataAccessInterface;
 import use_case.search_repository.SearchRepositoryDataAccessInterface;
@@ -34,6 +36,7 @@ import use_case.pull_requests.PullRequestDataAccessInterface;
 /**
  * Data access object for interacting with the real GitHub API
  */
+public class GitHubDataAccessObject implements LoginUserDataAccessInterface, RepoVisualizerDataAccessInterface {
 public class GitHubDataAccessObject implements
         LoginUserDataAccessInterface,
         RestoreSessionGithubDataAccessInterface,
@@ -47,7 +50,8 @@ public class GitHubDataAccessObject implements
 
     private final GitHubHTTPClient httpClient;
     private final UserFactory userFactory;
-
+    
+    private Repository repo;
     private User currentUser;
     private Repository repository;
 
@@ -125,6 +129,11 @@ public class GitHubDataAccessObject implements
     @Override
     public void setCurrentUser(User user) {
         currentUser = user;
+    }
+
+    @Override 
+    public CommitTree getViewingTree() {
+        return repo.getViewingTree();
     }
 
     /**

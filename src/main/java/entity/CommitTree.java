@@ -5,8 +5,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
+import java.util.HashSet;
+
 import interfaces.GenericCloneable;
 
+/**
+ * CommitTree
+ * <br>Represents a commit history across branches including merges
+ * <br>node is never null unless this tree is false (to be skipped)
+ */
 public class CommitTree implements GenericCloneable<CommitTree> {
     private final String branchName;
     private final Commit node;
@@ -25,7 +32,7 @@ public class CommitTree implements GenericCloneable<CommitTree> {
     public CommitTree(String branchName, Commit node) {
         this.branchName = branchName;
         this.node = node;
-        this.branches = new ArrayList<>();
+        branches = new ArrayList<>();
     }
 
     /**
@@ -81,7 +88,7 @@ public class CommitTree implements GenericCloneable<CommitTree> {
      * Sets the next newer commit on the same branch. Only {@link CommitTreeFactory} links nodes.
      * @param next the next commit
      */
-    void setNextCommit(CommitTree next) {
+    public void setNextCommit(CommitTree next) {
         this.nextCommit = next;
     }
 
@@ -89,7 +96,7 @@ public class CommitTree implements GenericCloneable<CommitTree> {
      * Adds a branch that splits off at this commit. Only {@link CommitTreeFactory} links nodes.
      * @param branch the first node of the branch
      */
-    void addBranch(CommitTree branch) {
+    public void addBranch(CommitTree branch) {
         branches.add(branch);
     }
 
@@ -129,5 +136,73 @@ public class CommitTree implements GenericCloneable<CommitTree> {
             }
         }
         return copy;
+    }
+    /**
+     * Finds all branches for the repo represented 
+     * <br>#of branches = repo width
+     * @return the set containing all branches
+    */
+    public HashSet<String> findAllBranches() {
+        HashSet<String> strs = new HashSet<String>();
+        strs.add(branchName);
+        if(branches != null)
+            for(CommitTree tree : branches)
+                strs.addAll(tree.findAllBranches());
+        if(nextCommit != null)
+            strs.addAll(nextCommit.findAllBranches());
+        return strs;
+    }
+    /**
+     * Finds the depth of the tree
+     * <br>Skips the empty node
+     * @return the maximum depth of the tree
+    */
+    public int findDepth() {
+        if (node == null)
+            return nextCommit.findDepth();
+        int maxDepth = 0;
+        for(CommitTree b : branches)
+            maxDepth = Math.max(maxDepth, b.findDepth());
+        if(nextCommit == null)
+            return 1 + maxDepth;
+        maxDepth = Math.max(maxDepth, nextCommit.findDepth());
+        return 1 + maxDepth;
+    }
+    
+    /**
+     * Finds and returns the CommitTree node whose commit matches the given
+     * @param commit the commit to match
+     * @return CommitTree node with the given commit
+    */
+    public CommitTree findNodeByCommit(Commit commit) {
+        if(commit.equals(node))
+            return this;
+        for (CommitTree commitTree : branches) {
+            CommitTree tree = commitTree.findNodeByCommit(commit);
+            if (tree != null)
+                return tree;
+        }
+        if (nextCommit != null) 
+            return nextCommit.findNodeByCommit(commit);
+        return null;
+    }
+    
+    /**
+     * Finds and returns the CommitTree node whose sha matches the given sha
+     * @param commit the sha to match
+     * @return CommitTree node with the given sha
+    */
+    public CommitTree findNodeByCommit(String commit) {
+        if(node != null)
+            if(node.sha.equals(commit))
+                return this;
+        for (CommitTree commitTree : branches) {
+            CommitTree tree = commitTree.findNodeByCommit(commit);
+            if (tree != null)
+                return tree;
+        }
+        if (nextCommit != null) 
+            return nextCommit.findNodeByCommit(commit);
+        return null;
     }
 }
