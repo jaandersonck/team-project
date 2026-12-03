@@ -6,18 +6,27 @@ import javax.swing.JPanel;
 
 import interface_adapter.repo_viewer.CommitInfo;
 import interface_adapter.repo_viewer.RepoViewModel;
+import interface_adapter.repo_viewer.RepoViewModelListener;
 
 /**
  * The constructed view of the entire repository
 */
-public class RepoView extends JFrame {
-    RepoViewModel model;
+public class RepoView extends JFrame implements RepoViewModelListener {
+    private RepoViewModel model;
     private JPanel[] rows;
+
+    public RepoView(RepoViewModel model) {
+        this.model = model;
+        model.addListener(this);
+        constructView();
+    }
     /**
      * Uses the view model to manufacture the repository view
      * @param model the view model
      */
-    public RepoView(RepoViewModel model) {
+    private void constructView() {
+        if(model.getState() == null)
+            return;
         //find maximum width, all panels will be padded by this value to ensure a consistent display
         int maxWidth = 0;
         for (CommitInfo[] infoRow : model.getState().panels) {
@@ -46,6 +55,14 @@ public class RepoView extends JFrame {
             }
             add(rowPanel);
         }
+    }
+    /**
+     * Runs upon an update to the listened to view model
+     */
+    @Override 
+    public void stateChanged() {
+        this.removeAll();
+        constructView();
     }
     /**
      * Appends characters to the right of a string until its length is equivalent to the given value

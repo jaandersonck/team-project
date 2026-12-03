@@ -19,7 +19,7 @@ import view.RepoView;
 public class RepoViewTest {
     private static CommitInfo[][] info;
     @Test 
-    public void TestOutput() {
+    public void testOutput() {
         //begin by filling info
         RepoVisualizerInteractor interactor = new RepoVisualizerInteractor(new RepoVisualizerOutputBoundary() {
         @Override 
@@ -45,5 +45,10 @@ public class RepoViewTest {
         view.setVisible(true);
         view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         while(view.isDisplayable()){} //loop prevents test from ending until panel is closed
+    }
+    @SuppressWarnings("unused")
+    @Test 
+    public void doesNotBreakWithDefaultViewModel() {
+        RepoView view = new RepoView(new RepoViewModel());
     }
 }
