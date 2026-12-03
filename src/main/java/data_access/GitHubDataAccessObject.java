@@ -23,6 +23,7 @@ import entity.PullRequest;
 import okhttp3.Response;
 import use_case.DataAccessException;
 import use_case.login.LoginUserDataAccessInterface;
+import use_case.logout.LogoutGithubDataAccessInterface;
 import use_case.logout.LogoutRepositoryDataAccessInterface;
 import use_case.search_repository.SearchRepositoryDataAccessInterface;
 import use_case.search_repository.SearchRepositoryResult;
@@ -37,12 +38,12 @@ public class GitHubDataAccessObject implements
         LoginUserDataAccessInterface,
         RestoreSessionGithubDataAccessInterface,
         PullRequestDataAccessInterface,
-        SelectRepositoryDataAccessInterface, LogoutRepositoryDataAccessInterface,
+        SelectRepositoryDataAccessInterface, LogoutGithubDataAccessInterface, LogoutRepositoryDataAccessInterface,
         SearchRepositoryDataAccessInterface {
     /**
      * The most repositories to return when asked for a list. GitHub's limit is 100.
      */
-    private static final int RESULT_LIMIT = 30;
+    private static final int RESULT_LIMIT = 100;
 
     private final GitHubHTTPClient httpClient;
     private final UserFactory userFactory;

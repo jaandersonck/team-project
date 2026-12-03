@@ -38,8 +38,10 @@ public class SelectRepositoryPresenter implements SelectRepositoryOutputBoundary
         repositorySelectedState.setRepository(repository);
         this.repositorySelectedViewModel.notifyStateChanged();
 
-        // clear the select repository view model
-        this.selectRepositoryViewModel.setState(new SelectRepositoryState());
+        // Keep the signed-in username when returning to the repository picker.
+        final SelectRepositoryState nextState = new SelectRepositoryState();
+        nextState.setUsername(selectRepositoryViewModel.getState().getUsername());
+        this.selectRepositoryViewModel.setState(nextState);
         this.selectRepositoryViewModel.notifyStateChanged();
 
         this.viewManagerModel.setState(RepositorySelectedViewModel.VIEW_NAME);
