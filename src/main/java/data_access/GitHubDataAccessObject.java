@@ -36,13 +36,12 @@ import use_case.pull_requests.PullRequestDataAccessInterface;
 /**
  * Data access object for interacting with the real GitHub API
  */
-public class GitHubDataAccessObject implements LoginUserDataAccessInterface, RepoVisualizerDataAccessInterface {
-public class GitHubDataAccessObject implements
+public class GitHubDataAccessObject implements 
         LoginUserDataAccessInterface,
         RestoreSessionGithubDataAccessInterface,
         PullRequestDataAccessInterface,
         SelectRepositoryDataAccessInterface, LogoutGithubDataAccessInterface, LogoutRepositoryDataAccessInterface,
-        SearchRepositoryDataAccessInterface {
+        SearchRepositoryDataAccessInterface, RepoVisualizerDataAccessInterface {
     /**
      * The most repositories to return when asked for a list. GitHub's limit is 100.
      */
