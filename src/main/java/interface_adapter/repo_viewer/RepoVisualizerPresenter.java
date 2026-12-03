@@ -20,7 +20,7 @@ public class RepoVisualizerPresenter implements RepoVisualizerOutputBoundary {
                 panels[i][x] = new CommitInfo(datum.author, datum.message, datum.date);
             }
         viewModel.setState(new RepoViewState(panels));
-        viewManager.setState("RepoView");
+        viewManager.setState(RepoViewModel.VIEW_STATE);
         viewManager.notifyViewChanged();
     }
 }

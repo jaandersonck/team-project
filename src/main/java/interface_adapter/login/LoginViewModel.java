@@ -3,6 +3,8 @@ package interface_adapter.login;
 import java.util.ArrayList;
 import java.util.List;
 
+import interface_adapter.ViewState;
+
 /**
  * The View Model for the Login View.
  */
@@ -13,7 +15,7 @@ public class LoginViewModel {
     /**
      * The name the login view is registered under in the view manager.
      */
-    public static final String VIEW_NAME = "log in";
+    public static final ViewState VIEW_NAME = ViewState.LOG_IN;
 
     private LoginState state = new LoginState();
 

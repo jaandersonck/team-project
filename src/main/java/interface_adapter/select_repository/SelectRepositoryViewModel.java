@@ -3,6 +3,8 @@ package interface_adapter.select_repository;
 import java.util.ArrayList;
 import java.util.List;
 
+import interface_adapter.ViewState;
+
 /**
  * The View Model for Select Repository
  */
@@ -11,7 +13,7 @@ public class SelectRepositoryViewModel {
 
     private final List<SelectRepositoryViewModelListener> listeners = new ArrayList<>();
 
-    public static final String SELECT_REPOSITORY = "select repository";
+    public static final ViewState SELECT_REPOSITORY = ViewState.SELECT_REPOSITORY;
 
     private SelectRepositoryState state = new SelectRepositoryState();
 

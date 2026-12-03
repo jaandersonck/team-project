@@ -46,7 +46,7 @@ public class LoginPresenterTest {
         assertEquals("paul", selectRepositoryViewModel.getState().getUsername());
 
         // check that the presenter switched the current view
-        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewName());
+        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewState());
     }
 
     @Test
@@ -70,7 +70,7 @@ public class LoginPresenterTest {
         assertNull(selectRepositoryViewModel.getState().getUsername());
 
         // check that the presenter did not switch the current view
-        assertEquals("", viewManagerModel.getCurrentViewName());
+        assertEquals("", viewManagerModel.getCurrentViewState());
     }
 
 }
