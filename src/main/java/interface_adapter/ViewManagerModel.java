@@ -11,14 +11,14 @@ public class ViewManagerModel {
 
     private final List<ViewManagerModelListener> listeners = new ArrayList<>();
 
-    private String currentViewName = "";
+    private ViewState currentView = ViewState.NONE;
 
-    public String getCurrentViewName() {
-        return this.currentViewName;
+    public ViewState getCurrentViewState() {
+        return this.currentView;
     }
 
-    public void setState(String currentViewName) {
-        this.currentViewName = currentViewName;
+    public void setState(ViewState currentView) {
+        this.currentView = currentView;
     }
 
     public void addListener(ViewManagerModelListener listener) {

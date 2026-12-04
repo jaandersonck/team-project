@@ -84,7 +84,7 @@ public class AppBuilder {
     public AppBuilder addLoginView() {
         loginViewModel = new LoginViewModel();
         loginView = new LoginView(loginViewModel);
-        cardPanel.add(loginView, LoginViewModel.VIEW_NAME);
+        cardPanel.add(loginView, LoginViewModel.VIEW_NAME.toString());
         return this;
     }
 
@@ -95,7 +95,7 @@ public class AppBuilder {
     public AppBuilder addSelectRepositoryView() {
         selectRepositoryViewModel = new SelectRepositoryViewModel();
         selectRepositoryView = new SelectRepositoryView(selectRepositoryViewModel);
-        cardPanel.add(selectRepositoryView, SelectRepositoryViewModel.SELECT_REPOSITORY);
+        cardPanel.add(selectRepositoryView, SelectRepositoryViewModel.SELECT_REPOSITORY.toString());
         return this;
     }
 
@@ -194,7 +194,7 @@ public class AppBuilder {
         navigation.add(back);
         repositoryCard.add(navigation, BorderLayout.NORTH);
         repositoryCard.add(pullRequestsView, BorderLayout.CENTER);
-        cardPanel.add(repositoryCard, RepositorySelectedViewModel.VIEW_NAME);
+        cardPanel.add(repositoryCard, RepositorySelectedViewModel.VIEW_NAME.toString());
         return this;
     }
 

@@ -3,11 +3,13 @@ package interface_adapter.select_repository;
 import java.util.ArrayList;
 import java.util.List;
 
+import interface_adapter.ViewState;
+
 public class RepositorySelectedViewModel {
 
     private final List<RepositorySelectedViewModelListener> listeners = new ArrayList<>();
 
-    public static final String VIEW_NAME = "repository selected";
+    public static final ViewState VIEW_NAME = ViewState.REPOSITORY_SELECTED;
 
     private RepositorySelectedState state = new RepositorySelectedState();
 

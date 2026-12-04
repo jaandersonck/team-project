@@ -2,7 +2,10 @@ package interface_adapter.repo_viewer;
 
 import java.util.ArrayList;
 
+import interface_adapter.ViewState;
+
 public class RepoViewModel {
+    public static final ViewState VIEW_STATE = ViewState.VIEW_REPOSITORY;
     private RepoViewState state;
     private ArrayList<RepoViewModelListener> listeners = new ArrayList<RepoViewModelListener>();
     /**

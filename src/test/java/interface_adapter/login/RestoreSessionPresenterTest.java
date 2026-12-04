@@ -31,7 +31,7 @@ public class RestoreSessionPresenterTest {
         events = new ArrayList<>();
 
         viewManagerModel.addListener(() ->
-                events.add("view changed: " + viewManagerModel.getCurrentViewName()));
+                events.add("view changed: " + viewManagerModel.getCurrentViewState()));
         selectRepositoryViewModel.addListener(() ->
                 events.add("select repository state: " + selectRepositoryViewModel.getState().getUsername()));
         loginViewModel.addListener(() ->
@@ -59,7 +59,7 @@ public class RestoreSessionPresenterTest {
     void successSwitchesToSelectRepositoryView() {
         presenter.prepareSuccessView(paul());
 
-        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewName());
+        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewState());
         assertTrue(events.contains("view changed: " + SelectRepositoryViewModel.SELECT_REPOSITORY));
     }
 
@@ -97,7 +97,7 @@ public class RestoreSessionPresenterTest {
         assertEquals("No Github account found associated with token.",
                 loginViewModel.getState().getLoginError());
         assertEquals(List.of("login state", "view changed: " + LoginViewModel.VIEW_NAME), events);
-        assertEquals(LoginViewModel.VIEW_NAME, viewManagerModel.getCurrentViewName());
+        assertEquals(LoginViewModel.VIEW_NAME, viewManagerModel.getCurrentViewState());
         assertNull(selectRepositoryViewModel.getState().getUsername());
     }
 
