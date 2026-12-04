@@ -72,7 +72,7 @@ GitHub repo analyzer allows members across a software development team to quickl
 ### Use Case 1: Log in with a GitHub token
 - **Owner: Jack Anderson**  · **Story:** US1
 ### Use Case 1.1: Restore a previous session
-**Owner: Jack Anderson**  · **Story:** US1
+**Owner: Yusuke Ichiba**  · **Story:** US1
 ### Use Case 2: Select a repository
 - **Owner: Yusuke Ichiba**  · **Story:** US2
 ### Use Case 3: View directory ownership
@@ -82,9 +82,9 @@ GitHub repo analyzer allows members across a software development team to quickl
 ### Use Case 5: Filter the commit graph by a time period
 - **Owner:**  · **Story:** US5
 ### Use Case 6: View open pull requests
-- **Owner:**  · **Story:** US6
+- **Owner: Jason Luo**  · **Story:** US6
 ### Use Case 7: Log out
-- **Owner:**  · **Story:** US7
+- **Owner: Yusuke Ichiba**  · **Story:** US7
 ---
 ## Minimal Viable Product (MVP)
 | Team Member | MVP Use Case                    |
@@ -99,7 +99,13 @@ GitHub repo analyzer allows members across a software development team to quickl
 
 ---
 ## Entities  
-### to be filled
+### Commit
+### CommitTree
+### CommitTreeFactory
+### PullRequest
+### Repository
+### User
+### UserFactory
 ---  
 ## API Usage  
 **API Name:**  GitHub API
