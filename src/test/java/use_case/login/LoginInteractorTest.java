@@ -81,7 +81,7 @@ class LoginInteractorTest {
         // the error is shown on the login view, and we stay there
         assertEquals("No GitHub account found associated with token.", loginViewModel.getState().getLoginError());
         assertNull(selectRepositoryViewModel.getState().getUsername());
-        assertEquals("", viewManagerModel.getCurrentViewState());
+        assertEquals(interface_adapter.ViewState.NONE, viewManagerModel.getCurrentViewState());
     }
 
 
@@ -176,6 +176,6 @@ class LoginInteractorTest {
         assertEquals("paul_token_ssss", loginViewModel.getState().getToken());
         assertTrue(loginViewModel.getState().isStayLoggedIn());
         assertNull(selectRepositoryViewModel.getState().getUsername());
-        assertEquals("", viewManagerModel.getCurrentViewState());
+        assertEquals(interface_adapter.ViewState.NONE, viewManagerModel.getCurrentViewState());
     }
 }

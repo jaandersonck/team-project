@@ -70,7 +70,7 @@ public class LoginPresenterTest {
         assertNull(selectRepositoryViewModel.getState().getUsername());
 
         // check that the presenter did not switch the current view
-        assertEquals("", viewManagerModel.getCurrentViewState());
+        assertEquals(interface_adapter.ViewState.NONE, viewManagerModel.getCurrentViewState());
     }
 
 }

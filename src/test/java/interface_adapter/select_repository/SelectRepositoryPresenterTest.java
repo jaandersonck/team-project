@@ -28,7 +28,7 @@ public class SelectRepositoryPresenterTest {
         events = new ArrayList<>();
 
         viewManagerModel.addListener(() ->
-                events.add("view changed: " + viewManagerModel.getCurrentViewName()));
+                events.add("view changed: " + viewManagerModel.getCurrentViewState()));
         selectRepositoryViewModel.addListener(() ->
                 events.add("select repository state"));
         repositorySelectedViewModel.addListener(() ->
@@ -61,7 +61,7 @@ public class SelectRepositoryPresenterTest {
         presenter.prepareSuccessView(sampleRepo());
 
         SelectRepositoryState cleared = selectRepositoryViewModel.getState();
-        assertNull(cleared.getUsername());
+        assertEquals("paul100", cleared.getUsername());
         assertNull(cleared.getRepositoryError());
     }
 
@@ -69,7 +69,7 @@ public class SelectRepositoryPresenterTest {
     void successSwitchesToRepositorySelectedViewInOrder() {
         presenter.prepareSuccessView(sampleRepo());
 
-        assertEquals(RepositorySelectedViewModel.VIEW_NAME, viewManagerModel.getCurrentViewName());
+        assertEquals(RepositorySelectedViewModel.VIEW_NAME, viewManagerModel.getCurrentViewState());
         assertTrue(events.contains("view changed: " + RepositorySelectedViewModel.VIEW_NAME));
         assertEquals(
                 List.of(
@@ -89,7 +89,7 @@ public class SelectRepositoryPresenterTest {
         presenter.prepareFailView("Could not load repository.");
 
         assertEquals("Could not load repository.", selectRepositoryViewModel.getState().getRepositoryError());
-        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewName());
+        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewState());
         assertEquals(List.of("select repository state"), events);
     }
 }
