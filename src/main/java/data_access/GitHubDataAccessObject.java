@@ -16,6 +16,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import entity.CommitTree;
 import entity.Repository;
 import entity.User;
 import entity.UserFactory;
@@ -23,6 +24,8 @@ import entity.PullRequest;
 import okhttp3.Response;
 import use_case.DataAccessException;
 import use_case.login.LoginUserDataAccessInterface;
+import use_case.repo_visualizer.RepoVisualizerDataAccessInterface;
+import use_case.logout.LogoutGithubDataAccessInterface;
 import use_case.logout.LogoutRepositoryDataAccessInterface;
 import use_case.search_repository.SearchRepositoryDataAccessInterface;
 import use_case.search_repository.SearchRepositoryResult;
@@ -33,20 +36,21 @@ import use_case.pull_requests.PullRequestDataAccessInterface;
 /**
  * Data access object for interacting with the real GitHub API
  */
-public class GitHubDataAccessObject implements
+public class GitHubDataAccessObject implements 
         LoginUserDataAccessInterface,
         RestoreSessionGithubDataAccessInterface,
         PullRequestDataAccessInterface,
-        SelectRepositoryDataAccessInterface, LogoutRepositoryDataAccessInterface,
-        SearchRepositoryDataAccessInterface {
+        SelectRepositoryDataAccessInterface, LogoutGithubDataAccessInterface, LogoutRepositoryDataAccessInterface,
+        SearchRepositoryDataAccessInterface, RepoVisualizerDataAccessInterface {
     /**
      * The most repositories to return when asked for a list. GitHub's limit is 100.
      */
-    private static final int RESULT_LIMIT = 30;
+    private static final int RESULT_LIMIT = 100;
 
     private final GitHubHTTPClient httpClient;
     private final UserFactory userFactory;
-
+    
+    private Repository repo;
     private User currentUser;
     private Repository repository;
 
@@ -124,6 +128,11 @@ public class GitHubDataAccessObject implements
     @Override
     public void setCurrentUser(User user) {
         currentUser = user;
+    }
+
+    @Override 
+    public CommitTree getViewingTree() {
+        return repo.getViewingTree();
     }
 
     /**

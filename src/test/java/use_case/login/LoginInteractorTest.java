@@ -53,7 +53,7 @@ class LoginInteractorTest {
 
         // the select repository view was prepared with the user and switched to
         assertEquals("paul100", selectRepositoryViewModel.getState().getUsername());
-        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewName());
+        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewState());
         assertNull(loginViewModel.getState().getLoginError());
     }
 
@@ -81,7 +81,7 @@ class LoginInteractorTest {
         // the error is shown on the login view, and we stay there
         assertEquals("No GitHub account found associated with token.", loginViewModel.getState().getLoginError());
         assertNull(selectRepositoryViewModel.getState().getUsername());
-        assertEquals("", viewManagerModel.getCurrentViewName());
+        assertEquals("", viewManagerModel.getCurrentViewState());
     }
 
 
@@ -105,7 +105,7 @@ class LoginInteractorTest {
 
         assertEquals("paul_token_ssss", tokenStorage.getToken());
         assertEquals("paul100", selectRepositoryViewModel.getState().getUsername());
-        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewName());
+        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewState());
     }
 
     @Test
@@ -127,7 +127,7 @@ class LoginInteractorTest {
 
         assertEquals("", tokenStorage.getToken());
         assertEquals("paul100", selectRepositoryViewModel.getState().getUsername());
-        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewName());
+        assertEquals(SelectRepositoryViewModel.SELECT_REPOSITORY, viewManagerModel.getCurrentViewState());
     }
 
     @Test
@@ -176,6 +176,6 @@ class LoginInteractorTest {
         assertEquals("paul_token_ssss", loginViewModel.getState().getToken());
         assertTrue(loginViewModel.getState().isStayLoggedIn());
         assertNull(selectRepositoryViewModel.getState().getUsername());
-        assertEquals("", viewManagerModel.getCurrentViewName());
+        assertEquals("", viewManagerModel.getCurrentViewState());
     }
 }

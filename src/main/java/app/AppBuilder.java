@@ -6,6 +6,17 @@ import interface_adapter.ViewManagerModel;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
+import interface_adapter.logout.LogoutController;
+import interface_adapter.logout.LogoutPresenter;
+import interface_adapter.pull_requests.PullRequestController;
+import interface_adapter.pull_requests.PullRequestPresenter;
+import interface_adapter.pull_requests.PullRequestsViewModel;
+import interface_adapter.repo_viewer.RepoViewController;
+import interface_adapter.repo_viewer.RepoViewModel;
+import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
+import interface_adapter.repo_viewer.RepoVisualizerPresenter;
+import interface_adapter.restore_session.RestoreSessionController;
+import interface_adapter.restore_session.RestoreSessionPresenter;
 import interface_adapter.search_repository.SearchRepositoryController;
 import interface_adapter.search_repository.SearchRepositoryPresenter;
 import interface_adapter.select_repository.RepositorySelectedViewModel;
@@ -15,11 +26,18 @@ import interface_adapter.select_repository.SelectRepositoryViewModel;
 import use_case.login.LoginInputBoundary;
 import use_case.login.LoginInteractor;
 import use_case.login.LoginOutputBoundary;
+import use_case.logout.LogoutInteractor;
+import use_case.pull_requests.PullRequestInteractor;
+import use_case.repo_visualizer.RepoVisualizerInputBoundary;
+import use_case.repo_visualizer.RepoVisualizerInteractor;
+import use_case.restore_session.RestoreSessionInteractor;
 import use_case.search_repository.*;
 import use_case.select_repository.SelectRepositoryInputBoundary;
 import use_case.select_repository.SelectRepositoryInteractor;
 import use_case.select_repository.SelectRepositoryOutputBoundary;
 import view.LoginView;
+import view.PullRequestsView;
+import view.RepoView;
 import view.SelectRepositoryView;
 import view.ViewManager;
 
@@ -45,8 +63,14 @@ public class AppBuilder {
     // shared by the select repository and search repository use cases
     private SelectRepositoryViewModel selectRepositoryViewModel;
     private SelectRepositoryView selectRepositoryView;
+    private PullRequestsViewModel pullRequestsViewModel;
+    private RestoreSessionController restoreSessionController;
 
-    // TODO: PLACEHOLDER TO BE REPLACEDBY THE COMMIT TREE VIEW MODEL ONCE WE KNOW WHAT THIS NEEDS
+    //Repository view
+    private RepoView repositoryView;
+    private RepoViewModel repoViewModel;
+
+    // The select-repository presenter publishes successful selections through this model.
     private final RepositorySelectedViewModel repositorySelectedViewModel = new RepositorySelectedViewModel();
 
     public AppBuilder() {
@@ -60,7 +84,7 @@ public class AppBuilder {
     public AppBuilder addLoginView() {
         loginViewModel = new LoginViewModel();
         loginView = new LoginView(loginViewModel);
-        cardPanel.add(loginView, LoginViewModel.VIEW_NAME);
+        cardPanel.add(loginView, LoginViewModel.VIEW_NAME.toString());
         return this;
     }
 
@@ -71,7 +95,7 @@ public class AppBuilder {
     public AppBuilder addSelectRepositoryView() {
         selectRepositoryViewModel = new SelectRepositoryViewModel();
         selectRepositoryView = new SelectRepositoryView(selectRepositoryViewModel);
-        cardPanel.add(selectRepositoryView, SelectRepositoryViewModel.SELECT_REPOSITORY);
+        cardPanel.add(selectRepositoryView, SelectRepositoryViewModel.SELECT_REPOSITORY.toString());
         return this;
     }
 
@@ -122,9 +146,75 @@ public class AppBuilder {
         selectRepositoryView.setSearchRepositoryController(searchRepositoryController);
         return this;
     }
+    /**
+     * Wires up the Repository View (repo view) use case 
+     * @return this builder
+     */
+    public AppBuilder addRepositoryViewUseCase() {
+        repoViewModel = new RepoViewModel();
+        repositoryView = new RepoView(repoViewModel);
+        final RepoVisualizerOutputBoundary viewOutput = new RepoVisualizerPresenter(viewManagerModel, repoViewModel);
+        final RepoVisualizerInputBoundary viewInput = new RepoVisualizerInteractor(viewOutput, gitHubDataAccessObject);
+        repositoryView.setController(new RepoViewController(viewInput));
+        return this;
+    }
+
+    /** Connects logout to the same session and repository stores used by login and selection. */
+    public AppBuilder addLogoutUseCase() {
+        final LogoutPresenter presenter = new LogoutPresenter(selectRepositoryViewModel, loginViewModel,
+                viewManagerModel);
+        final LogoutInteractor interactor = new LogoutInteractor(presenter, tokenDataAccessObject,
+                gitHubDataAccessObject, gitHubDataAccessObject);
+        selectRepositoryView.setLogoutController(new LogoutController(interactor));
+        return this;
+    }
+
+    /** Prepares the controller that checks a saved session when the window is built. */
+    public AppBuilder addRestoreSessionUseCase() {
+        final RestoreSessionPresenter presenter = new RestoreSessionPresenter(viewManagerModel,
+                selectRepositoryViewModel, loginViewModel);
+        final RestoreSessionInteractor interactor = new RestoreSessionInteractor(gitHubDataAccessObject,
+                tokenDataAccessObject, presenter);
+        restoreSessionController = new RestoreSessionController(interactor);
+        return this;
+    }
+
+    /** Registers the pull-request list as the destination for a successful repository selection. */
+    public AppBuilder addPullRequestsView() {
+        pullRequestsViewModel = new PullRequestsViewModel();
+        final PullRequestsView pullRequestsView = new PullRequestsView(pullRequestsViewModel);
+        final JButton back = new JButton("Back to repositories");
+        back.addActionListener(event -> {
+            viewManagerModel.setState(SelectRepositoryViewModel.SELECT_REPOSITORY);
+            viewManagerModel.notifyViewChanged();
+        });
+
+        final JPanel repositoryCard = new JPanel(new BorderLayout());
+        final JPanel navigation = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        navigation.add(back);
+        repositoryCard.add(navigation, BorderLayout.NORTH);
+        repositoryCard.add(pullRequestsView, BorderLayout.CENTER);
+        cardPanel.add(repositoryCard, RepositorySelectedViewModel.VIEW_NAME.toString());
+        return this;
+    }
+
+    /** Loads open pull requests for each newly selected owner/name pair. */
+    public AppBuilder addPullRequestUseCase() {
+        final PullRequestPresenter presenter = new PullRequestPresenter(pullRequestsViewModel);
+        final PullRequestInteractor interactor = new PullRequestInteractor(gitHubDataAccessObject, presenter);
+        final PullRequestController controller = new PullRequestController(interactor);
+
+        // todo: placeholder jump immediately from selecting repository to this use case
+        repositorySelectedViewModel.addListener(() -> {
+            final String repository = repositorySelectedViewModel.getState().getRepository();
+            final String[] parts = repository.split("/", 2);
+            controller.execute(parts[0], parts[1]);
+        });
+        return this;
+    }
 
     /**
-     * Builds the application window, starting on the login view.
+     * Builds the application window and restores a saved session when available.
      * @return the application frame
      */
     public JFrame build() {
@@ -133,10 +223,16 @@ public class AppBuilder {
 
         application.add(cardPanel);
 
-        // Set the starting view
+        initializeSession();
+        return application;
+    }
+
+    private void initializeSession() {
         viewManagerModel.setState(LoginViewModel.VIEW_NAME);
         viewManagerModel.notifyViewChanged();
 
-        return application;
+        if (restoreSessionController != null && !tokenDataAccessObject.getToken().isBlank()) {
+            restoreSessionController.execute();
+        }
     }
 }
