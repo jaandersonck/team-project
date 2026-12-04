@@ -56,7 +56,7 @@ public class LogoutPresenterTest {
         assertNull(loginViewModel.getState().getLoginError());
         assertFalse(loginViewModel.getState().isStayLoggedIn());
 
-        assertEquals(LoginViewModel.VIEW_NAME, viewManagerModel.getCurrentViewName());
+        assertEquals(LoginViewModel.VIEW_NAME, viewManagerModel.getCurrentViewState());
 
         assertTrue(repoNotified.get());
         assertTrue(loginNotified.get());

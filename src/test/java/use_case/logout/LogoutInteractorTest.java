@@ -76,7 +76,7 @@ public class LogoutInteractorTest {
         assertEquals("", loginViewModel.getState().getToken());
         assertFalse(loginViewModel.getState().isStayLoggedIn());
         assertNull(loginViewModel.getState().getLoginError());
-        assertEquals(LoginViewModel.VIEW_NAME, viewManagerModel.getCurrentViewName());
+        assertEquals(LoginViewModel.VIEW_NAME, viewManagerModel.getCurrentViewState());
     }
 
     @Test
