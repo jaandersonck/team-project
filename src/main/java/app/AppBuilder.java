@@ -11,6 +11,7 @@ import interface_adapter.logout.LogoutPresenter;
 import interface_adapter.pull_requests.PullRequestController;
 import interface_adapter.pull_requests.PullRequestPresenter;
 import interface_adapter.pull_requests.PullRequestsViewModel;
+import interface_adapter.repo_date_filter.RepoDateFilterController;
 import interface_adapter.repo_viewer.RepoViewController;
 import interface_adapter.repo_viewer.RepoViewModel;
 import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
@@ -28,6 +29,7 @@ import use_case.login.LoginInteractor;
 import use_case.login.LoginOutputBoundary;
 import use_case.logout.LogoutInteractor;
 import use_case.pull_requests.PullRequestInteractor;
+import use_case.repo_date_filter.RepoDateFilterInteractor;
 import use_case.repo_visualizer.RepoVisualizerInputBoundary;
 import use_case.repo_visualizer.RepoVisualizerInteractor;
 import use_case.restore_session.RestoreSessionInteractor;
@@ -37,6 +39,7 @@ import use_case.select_repository.SelectRepositoryInteractor;
 import use_case.select_repository.SelectRepositoryOutputBoundary;
 import view.LoginView;
 import view.PullRequestsView;
+import view.RepoDateFilterView;
 import view.RepoView;
 import view.SelectRepositoryView;
 import view.ViewManager;
@@ -69,6 +72,9 @@ public class AppBuilder {
     //Repository view
     private RepoView repositoryView;
     private RepoViewModel repoViewModel;
+    private RepoVisualizerOutputBoundary repoVisualizerOutputBoundary;
+    //Repository view date filter
+    private RepoDateFilterView repoDateFilterView;
 
     // The select-repository presenter publishes successful selections through this model.
     private final RepositorySelectedViewModel repositorySelectedViewModel = new RepositorySelectedViewModel();
@@ -156,6 +162,13 @@ public class AppBuilder {
         final RepoVisualizerOutputBoundary viewOutput = new RepoVisualizerPresenter(viewManagerModel, repoViewModel);
         final RepoVisualizerInputBoundary viewInput = new RepoVisualizerInteractor(viewOutput, gitHubDataAccessObject);
         repositoryView.setController(new RepoViewController(viewInput));
+        return this;
+    }
+    /**Must be executed after {@link #addRepositoryViewUseCase()}, appends this view to the view use case*/ 
+    public AppBuilder addRepositoryDateFilterUseCase() {
+        RepoDateFilterController controller = 
+            new RepoDateFilterController(new RepoDateFilterInteractor(gitHubDataAccessObject, repoVisualizerOutputBoundary));
+        repoDateFilterView = new RepoDateFilterView(repoViewModel, controller, repositoryView);
         return this;
     }
 

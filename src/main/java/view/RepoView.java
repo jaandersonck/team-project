@@ -1,8 +1,9 @@
 package view;
 
+import java.awt.Component;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.awt.event.ComponentListener;
+import java.util.ArrayList;
 
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
@@ -16,9 +17,10 @@ import interface_adapter.repo_viewer.RepoViewModelListener;
 /**
  * The constructed view of the entire repository
 */
-public class RepoView extends JFrame implements RepoViewModelListener {
+public class RepoView extends JFrame implements RepoViewModelListener, AppendableView {
     private RepoViewModel model;
     private JPanel[] rows;
+    private ArrayList<Component> appendedPanels = new ArrayList<Component>();
     private RepoViewController controller;
 
     public RepoView(RepoViewModel model) {
@@ -39,6 +41,14 @@ public class RepoView extends JFrame implements RepoViewModelListener {
      */
     public void setController(RepoViewController controller) {
         this.controller = controller;
+    }
+    @Override 
+    /**
+     * Appends panel, ensures appended panels are kept between view model updates
+     */
+    public void appendView(Component comp) {
+        appendedPanels.add(comp);
+        add(comp);
     }
     /**
      * Uses the view model to manufacture the repository view
@@ -75,6 +85,8 @@ public class RepoView extends JFrame implements RepoViewModelListener {
             }
             add(rowPanel);
         }
+        for (Component component : appendedPanels) //Reapply appended panels
+            add(component);
     }
     /**
      * Runs upon an update to the listened to view model
