@@ -3,6 +3,7 @@ package app;
 import data_access.*;
 import entity.UserFactory;
 import interface_adapter.ViewManagerModel;
+import interface_adapter.ViewState;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
@@ -12,7 +13,6 @@ import interface_adapter.pull_requests.PullRequestController;
 import interface_adapter.pull_requests.PullRequestPresenter;
 import interface_adapter.pull_requests.PullRequestsViewModel;
 import interface_adapter.repo_date_filter.RepoDateFilterController;
-import interface_adapter.repo_viewer.RepoViewController;
 import interface_adapter.repo_viewer.RepoViewModel;
 import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
 import interface_adapter.repo_viewer.RepoVisualizerPresenter;
@@ -30,8 +30,6 @@ import use_case.login.LoginOutputBoundary;
 import use_case.logout.LogoutInteractor;
 import use_case.pull_requests.PullRequestInteractor;
 import use_case.repo_date_filter.RepoDateFilterInteractor;
-import use_case.repo_visualizer.RepoVisualizerInputBoundary;
-import use_case.repo_visualizer.RepoVisualizerInteractor;
 import use_case.restore_session.RestoreSessionInteractor;
 import use_case.search_repository.*;
 import use_case.select_repository.SelectRepositoryInputBoundary;
@@ -41,6 +39,8 @@ import view.LoginView;
 import view.PullRequestsView;
 import view.RepoDateFilterView;
 import view.RepoView;
+import view.RepositoryHistoryLoader;
+import use_case.repo_visualizer.RepositoryHistoryInteractor;
 import view.SelectRepositoryView;
 import view.ViewManager;
 
@@ -159,16 +159,22 @@ public class AppBuilder {
     public AppBuilder addRepositoryViewUseCase() {
         repoViewModel = new RepoViewModel();
         repositoryView = new RepoView(repoViewModel);
-        final RepoVisualizerOutputBoundary viewOutput = new RepoVisualizerPresenter(viewManagerModel, repoViewModel);
-        final RepoVisualizerInputBoundary viewInput = new RepoVisualizerInteractor(viewOutput, gitHubDataAccessObject);
-        repositoryView.setController(new RepoViewController(viewInput));
+        repoVisualizerOutputBoundary = new RepoVisualizerPresenter(repoViewModel);
+        cardPanel.add(repositoryView, RepoViewModel.VIEW_STATE.toString());
         return this;
     }
-    /**Must be executed after {@link #addRepositoryViewUseCase()}, appends this view to the view use case*/ 
+
+    /** Appends the date filter after the repository view has been created. */
     public AppBuilder addRepositoryDateFilterUseCase() {
-        RepoDateFilterController controller = 
-            new RepoDateFilterController(new RepoDateFilterInteractor(gitHubDataAccessObject, repoVisualizerOutputBoundary));
+        final RepoDateFilterInteractor interactor =
+                new RepoDateFilterInteractor(gitHubDataAccessObject, repoVisualizerOutputBoundary);
+        final RepoDateFilterController controller = new RepoDateFilterController(interactor);
+
         repoDateFilterView = new RepoDateFilterView(repoViewModel, controller, repositoryView);
+        final RepositoryHistoryInteractor history = new RepositoryHistoryInteractor(gitHubDataAccessObject);
+        final RepositoryHistoryLoader loader = new RepositoryHistoryLoader(history, repositoryView, repoDateFilterView);
+        repositoryView.onBranchSelected(loader::loadBranchHistory);
+        repositorySelectedViewModel.addListener(loader::loadRepositoryBranches);
         return this;
     }
 
@@ -192,13 +198,13 @@ public class AppBuilder {
         return this;
     }
 
-    /** Registers the pull-request list as the destination for a successful repository selection. */
+    /** Registers the separate open pull requests screen. */
     public AppBuilder addPullRequestsView() {
         pullRequestsViewModel = new PullRequestsViewModel();
         final PullRequestsView pullRequestsView = new PullRequestsView(pullRequestsViewModel);
-        final JButton back = new JButton("Back to repositories");
+        final JButton back = new JButton("Back to repository");
         back.addActionListener(event -> {
-            viewManagerModel.setState(SelectRepositoryViewModel.SELECT_REPOSITORY);
+            viewManagerModel.setState(RepoViewModel.VIEW_STATE);
             viewManagerModel.notifyViewChanged();
         });
 
@@ -207,21 +213,35 @@ public class AppBuilder {
         navigation.add(back);
         repositoryCard.add(navigation, BorderLayout.NORTH);
         repositoryCard.add(pullRequestsView, BorderLayout.CENTER);
-        cardPanel.add(repositoryCard, RepositorySelectedViewModel.VIEW_NAME.toString());
+        cardPanel.add(repositoryCard, ViewState.OPEN_PULL_REQUESTS.toString());
         return this;
     }
 
-    /** Loads open pull requests for each newly selected owner/name pair. */
+    /** Connects the overview buttons to the picker and open pull requests. */
     public AppBuilder addPullRequestUseCase() {
         final PullRequestPresenter presenter = new PullRequestPresenter(pullRequestsViewModel);
         final PullRequestInteractor interactor = new PullRequestInteractor(gitHubDataAccessObject, presenter);
         final PullRequestController controller = new PullRequestController(interactor);
 
-        repositorySelectedViewModel.addListener(() -> {
+        final JButton back = new JButton("Back to repositories");
+        back.addActionListener(event -> {
+            viewManagerModel.setState(SelectRepositoryViewModel.SELECT_REPOSITORY);
+            viewManagerModel.notifyViewChanged();
+        });
+
+        final JButton open = new JButton("View open PRs");
+        open.addActionListener(event -> {
             final String repository = repositorySelectedViewModel.getState().getRepository();
             final String[] parts = repository.split("/", 2);
             controller.execute(parts[0], parts[1]);
+            viewManagerModel.setState(ViewState.OPEN_PULL_REQUESTS);
+            viewManagerModel.notifyViewChanged();
         });
+
+        final JPanel actions = new JPanel();
+        actions.add(back);
+        actions.add(open);
+        repositoryView.appendView(actions);
         return this;
     }
 

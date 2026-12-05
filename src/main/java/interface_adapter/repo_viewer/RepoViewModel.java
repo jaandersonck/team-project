@@ -13,9 +13,10 @@ public class RepoViewModel {
      * @param state the state to update this object with
      */
     public void setState(RepoViewState state) {
-        if(state != this.state)
+        if (state != this.state) {
+            this.state = state;
             updateListeners();
-        this.state = state;
+        }
     }
     public RepoViewState getState() {
         return state;
