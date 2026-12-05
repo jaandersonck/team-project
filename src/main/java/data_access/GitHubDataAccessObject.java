@@ -232,8 +232,18 @@ public class GitHubDataAccessObject implements
             return new ArrayList<>();
         }
 
+        final String searchTerm = term.trim();
+        if (searchTerm.matches("[A-Za-z0-9-]+/[A-Za-z0-9_.-]+")) {
+            final String[] parts = searchTerm.split("/", 2);
+            final Repository match = getRepository(parts[0], parts[1]);
+            if (match == null) {
+                return List.of();
+            }
+            return List.of(new SearchRepositoryResult(match.getOwner(), match.getName()));
+        }
+
         final Map<String, String> query = Map.of(
-                "q", term.trim(),
+                "q", searchTerm,
                 "per_page", String.valueOf(RESULT_LIMIT));
         try (Response response = httpClient.get("/search/repositories", query)) {
             requireSuccess(response);
