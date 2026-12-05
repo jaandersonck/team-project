@@ -120,7 +120,7 @@ GitHub repo analyzer allows members across a software development team to quickl
 ### Use Case 5: Filter the commit tree by a time period
 - **Story:** US5 · **Actor:** Logged-in user · **Precondition:** the commit tree is open (UC4).
 - **Main flow:**
-	1. User enters a start and end date, or picks a preset (last 7 / 30 / 90 days).
+	1. User enters a start and end date.
 	2. The interactor keeps only the commits inside the range.
 	3. The presenter redraws the commit tree.
 - **Alternative flows:**
