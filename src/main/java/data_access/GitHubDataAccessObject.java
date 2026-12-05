@@ -4,10 +4,16 @@ import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
 import static java.net.HttpURLConnection.HTTP_UNAUTHORIZED;
 
 import java.io.IOException;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.DateTimeException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -16,7 +22,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import entity.Commit;
 import entity.CommitTree;
+import entity.CommitTreeFactory;
 import entity.Repository;
 import entity.User;
 import entity.UserFactory;
@@ -193,6 +201,87 @@ public class GitHubDataAccessObject implements
         return repository;
     }
 
+    /**
+     * Populates repository pure tree with the repository being accessed's commits
+     */
+    public void populateRepositoryTree() throws DataAccessException, ParseException {
+        ArrayList<String> branches = getBranchesFromGithub();
+        LinkedHashMap<String, Collection<Commit>> commits = new LinkedHashMap<String, Collection<Commit>>();
+        for (String branchName : branches)
+            commits.put(branchName, getAllCommitsForBranch(branchName));
+        repository.setGitTreePure(new CommitTreeFactory().generateCommitTree(commits));
+    }
+    /**
+     * Finds all branches from the Github for the selected repository
+     * @return
+     * @throws DataAccessException
+     */
+    public ArrayList<String> getBranchesFromGithub() throws DataAccessException {
+        try {
+            Response response = httpClient.get("/repos/" + repository.getOwner() + "/" + repository.name + "/branches", Map.of());
+            requireSuccess(response);
+
+            JSONArray branches = new JSONArray(response.body().toString());
+            ArrayList<String> foundBranches = new ArrayList<String>();
+            for(int i = 0; i < branches.length(); i++) {
+                final JSONObject obj = branches.getJSONObject(i);
+                foundBranches.add(obj.getJSONObject("name").toString());
+            }
+            return foundBranches;
+        } 
+        catch(IOException e) {
+            throw new DataAccessException("Failed to reach github API");
+        }
+    }
+    /**
+     * Finds all commits under the given branch for the selected repository
+     * @param branchName the branch to find commits under
+     * @return a collection of those commits
+     * @throws DataAccessException fails to reach Github
+     * @throws ParseException fails to correctly parse the date given from the json collected for the commit
+     */
+    public Collection<Commit> getAllCommitsForBranch(String branchName) throws DataAccessException, ParseException {
+        Collection<Commit> commits = new ArrayList<Commit>();
+        try {
+            Response response = httpClient.get("/repos/" + repository.getOwner() + "/" + repository.getName() + "/commits", Map.of("sha", branchName));
+            requireSuccess(response);
+
+            JSONArray arr = new JSONArray(response);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject obj = arr.getJSONObject(i);
+
+                String sha = obj.getJSONObject("tree").getString("sha");
+                String message = obj.getString("message");
+
+                //authorial information (name and date)
+                JSONObject author = obj.getJSONObject("author");
+                String authorName = author.getString("name");
+                DateFormat formatter = new SimpleDateFormat("yyyy-MM-ddTHH:mm:ssZ");
+                Date date;
+                try {
+                    date = formatter.parse(author.getString("date"));
+                }
+                catch(ParseException e) {
+                    throw new ParseException(e.getMessage() + " Failed to parse date format", e.getErrorOffset());
+                }
+
+                //find all parent SHAs
+                JSONArray parents = obj.getJSONArray("parents");
+                ArrayList<String> parentSHAs = new ArrayList<String>();
+                for(int x = 0; x < parents.length(); x++) {
+                    JSONObject parent = parents.getJSONObject(x);
+                    parentSHAs.add(parent.getString("sha"));
+                }
+
+                commits.add(new Commit(sha, parentSHAs, authorName, message, date));
+            }
+        } 
+        catch(IOException e) {
+            throw new DataAccessException("Failed to reach github API");
+        }
+        return commits;
+    }
+    
     /**
      * Return repositories owned by the logged in user, public and private. Note: these are limited
      * by RESULT_LIMIT, and in alphabetical order by github api, so this may not be an exhaustive list
