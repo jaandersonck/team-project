@@ -158,15 +158,25 @@ public class CommitTree implements GenericCloneable<CommitTree> {
      * @return the maximum depth of the tree
     */
     public int findDepth() {
-        if (node == null)
-            return nextCommit.findDepth();
         int maxDepth = 0;
-        for(CommitTree b : branches)
-            maxDepth = Math.max(maxDepth, b.findDepth());
-        if(nextCommit == null)
-            return 1 + maxDepth;
-        maxDepth = Math.max(maxDepth, nextCommit.findDepth());
-        return 1 + maxDepth;
+        for (CommitTree branch : branches) {
+            maxDepth = Math.max(maxDepth, branch.findDepth());
+        }
+        if (nextCommit != null) {
+            maxDepth = Math.max(maxDepth, nextCommit.findDepth());
+        }
+        return isFakeRoot() ? maxDepth : 1 + maxDepth;
+    }
+
+    /** Counts the display columns, including splits that share a branch name. */
+    public int findWidth() {
+        int width = isFakeRoot() ? 0 : 1;
+        for (CommitTree node = this; node != null; node = node.nextCommit) {
+            for (CommitTree branch : node.branches) {
+                width += branch.findWidth();
+            }
+        }
+        return width;
     }
     
     /**

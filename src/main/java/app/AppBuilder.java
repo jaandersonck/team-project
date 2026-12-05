@@ -186,15 +186,9 @@ public class AppBuilder {
                 return;
             }
 
-            String initial = selected.defaultBranch;
-            if (branches.contains("main")) {
-                initial = "main";
-            }
-            else if (!branches.contains(initial)) {
-                initial = branches.get(0);
-            }
-            repositoryView.setBranches(branches, initial);
-            loadBranchHistory(initial);
+            branches.add(0, RepoView.ALL_BRANCHES);
+            repositoryView.setBranches(branches, RepoView.ALL_BRANCHES);
+            loadBranchHistory(RepoView.ALL_BRANCHES);
         });
     }
 
@@ -204,7 +198,9 @@ public class AppBuilder {
         repositoryView.showMessage("Loading commits for " + branch + "…");
 
         final Callable<CommitTree> fetchHistory =
-                () -> gitHubDataAccessObject.fetchBranchHistory(selected, branch);
+                () -> RepoView.ALL_BRANCHES.equals(branch)
+                        ? gitHubDataAccessObject.fetchRepositoryTree(selected)
+                        : gitHubDataAccessObject.fetchBranchHistory(selected, branch);
         loadInBackground(selected, fetchHistory, tree -> {
             selected.setViewingTree(tree);
             repoDateFilterView.applyRange();

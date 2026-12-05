@@ -1,59 +1,52 @@
 package use_case.repo_visualizer;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
-import entity.Commit;
+
 import entity.CommitTree;
 import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
 
+/**
+ * VisualizerInteractor, prepares viewing tree for viewing
+*/
 public class RepoVisualizerInteractor implements RepoVisualizerInputBoundary {
-    private final RepoVisualizerOutputBoundary presenter;
-    private final RepoVisualizerDataAccessInterface data;
 
+    private RepoVisualizerOutputBoundary presenter;
+    private RepoVisualizerDataAccessInterface data;
     public RepoVisualizerInteractor(RepoVisualizerOutputBoundary presenter, RepoVisualizerDataAccessInterface data) {
         this.presenter = presenter;
         this.data = data;
     }
-
+    /**
+     * Produces a graph by which may be turned into a GUI panel by a presenter
+     * @param data The data given to run the interactor using
+     * @see use_case.repo_visualizer.RepoVisualizerInputBoundary#execute(use_case.repo_visualizer.RepoVisualizerDataAccessInterface)
+     */
     @Override
     public void execute() {
-        execute(commit -> true);
+        CommitTree viewing = data.getViewingTree();
+        int width = viewing == null ? 0 : viewing.findWidth();
+        int depth = viewing == null ? 0 : viewing.findDepth();
+        RepoVisualizerIntermediaryOutputData output = new RepoVisualizerIntermediaryOutputData(depth, width);
+        // The synthetic root sits outside the grid; its children start at (0, 0).
+        int start = viewing != null && viewing.isFakeRoot() ? -1 : 0;
+        executeHelper(start, start, viewing, output);
+        RepoVisualizerOutputData out = new RepoVisualizerOutputData(output);
+        presenter.prepareView(out);
     }
-
-    public void execute(Predicate<Commit> visible) {
-        List<List<CommitTree>> lanes = new ArrayList<>();
-        CommitTree root = data.getViewingTree();
-        if (root != null && root.isFakeRoot()) {
-            for (CommitTree branch : root.getBranches()) {
-                addLane(branch, 0, lanes);
+    //branchY, the
+    private void executeHelper(int xPos, int yPos, CommitTree viewingTree, RepoVisualizerIntermediaryOutputData outputData) {
+        int offset = xPos + 1; // Reserve each side branch its own columns.
+        while(viewingTree != null) {
+            if (!viewingTree.isFakeRoot()) {
+                outputData.graph[yPos][xPos] = viewingTree;
             }
-        } else if (root != null) {
-            addLane(root, 0, lanes);
-        }
-        int height = lanes.stream().mapToInt(List::size).max().orElse(0);
-        RepoVisualizerIntermediaryOutputData output = new RepoVisualizerIntermediaryOutputData(height, lanes.size());
-        for (int x = 0; x < lanes.size(); x++) {
-            List<CommitTree> lane = lanes.get(x);
-            for (int y = 0; y < lane.size(); y++) {
-                CommitTree node = lane.get(y);
-                if (node != null && visible.test(node.getCommit())) {
-                    output.graph[y][x] = node;
-                }
+            List<CommitTree> branches = viewingTree.getBranches();
+            for(int i = 0; i < branches.size(); i++) {
+                executeHelper(offset, yPos + 1, branches.get(i), outputData);
+                offset += branches.get(i).findWidth();
             }
-        }
-        presenter.prepareView(new RepoVisualizerOutputData(output));
-    }
-
-    private void addLane(CommitTree node, int row, List<List<CommitTree>> lanes) {
-        List<CommitTree> lane = new ArrayList<>(java.util.Collections.nCopies(row, null));
-        lanes.add(lane);
-        while (node != null) {
-            lane.add(node);
-            for (CommitTree branch : node.getBranches()) {
-                addLane(branch, lane.size(), lanes);
-            }
-            node = node.getNextCommit();
+            viewingTree = viewingTree.getNextCommit();
+            yPos++;
         }
     }
 }
