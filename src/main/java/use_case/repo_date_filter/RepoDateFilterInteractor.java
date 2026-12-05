@@ -8,6 +8,7 @@ import entity.CommitTree;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
 import use_case.repo_visualizer.RepoVisualizerDataAccessInterface;
@@ -63,9 +64,14 @@ public class RepoDateFilterInteractor implements RepoDateFilterInputBoundary {
         }
     }
     private Date parseStringToDate(String parsed) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(dateFormat);
-        LocalDate date = LocalDate.parse(parsed, formatter);
-        Date finalDate = Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant()); //parses given date to a date object
-        return finalDate;
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(dateFormat);
+            LocalDate date = LocalDate.parse(parsed, formatter);
+            Date finalDate = Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant()); //parses given date to a date object
+            return finalDate;
+        } 
+        catch(DateTimeParseException e) {
+            return null; //The user has incorrectly entered a date, do not filter
+        }
     }
 }
