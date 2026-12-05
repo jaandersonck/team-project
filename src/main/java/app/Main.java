@@ -16,6 +16,7 @@ public class Main {
                 .addSearchRepositoryUseCase()
                 .addSelectRepositoryUseCase()
                 .addRepositoryViewUseCase()
+                .addRepositoryDateFilterUseCase()
                 .addLoginUseCase()
                 .addLogoutUseCase()
                 .addPullRequestUseCase()
