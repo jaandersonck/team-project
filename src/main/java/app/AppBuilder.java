@@ -121,7 +121,7 @@ public class AppBuilder {
      */
     public AppBuilder addSelectRepositoryUseCase() {
         final SelectRepositoryOutputBoundary selectRepositoryOutputBoundary = new SelectRepositoryPresenter(
-                selectRepositoryViewModel, viewManagerModel
+                selectRepositoryViewModel, repositorySelectedViewModel, viewManagerModel
         );
         final SelectRepositoryInputBoundary selectRepositoryInputBoundary = new SelectRepositoryInteractor(
                 gitHubDataAccessObject, selectRepositoryOutputBoundary);
@@ -204,7 +204,6 @@ public class AppBuilder {
         final PullRequestInteractor interactor = new PullRequestInteractor(gitHubDataAccessObject, presenter);
         final PullRequestController controller = new PullRequestController(interactor);
 
-        // todo: placeholder jump immediately from selecting repository to this use case
         repositorySelectedViewModel.addListener(() -> {
             final String repository = repositorySelectedViewModel.getState().getRepository();
             final String[] parts = repository.split("/", 2);

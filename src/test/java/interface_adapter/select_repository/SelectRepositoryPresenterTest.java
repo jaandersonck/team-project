@@ -1,7 +1,6 @@
 package interface_adapter.select_repository;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.repo_viewer.RepoViewModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.select_repository.SelectRepositoryOutputData;
@@ -23,7 +22,9 @@ public class SelectRepositoryPresenterTest {
     void setUp() {
         viewManagerModel = new ViewManagerModel();
         selectRepositoryViewModel = new SelectRepositoryViewModel();
+        RepositorySelectedViewModel selected = new RepositorySelectedViewModel();
         events = new ArrayList<>();
+        selected.addListener(() -> events.add("selected: " + selected.getState().getRepository()));
 
         viewManagerModel.addListener(() ->
                 events.add("view changed: " + viewManagerModel.getCurrentViewState()));
@@ -32,6 +33,7 @@ public class SelectRepositoryPresenterTest {
 
         presenter = new SelectRepositoryPresenter(
                 selectRepositoryViewModel,
+                selected,
                 viewManagerModel
         );
     }
@@ -54,14 +56,15 @@ public class SelectRepositoryPresenterTest {
     }
 
     @Test
-    void successSwitchesToRepoViewInOrder() {
+    void successPublishesSelectedRepositoryAndOpensPullRequests() {
         presenter.prepareSuccessView(sampleRepo());
 
-        assertEquals(RepoViewModel.VIEW_STATE, viewManagerModel.getCurrentViewState());
+        assertEquals(RepositorySelectedViewModel.VIEW_NAME, viewManagerModel.getCurrentViewState());
         assertEquals(
                 List.of(
+                        "selected: paul100/team-project",
                         "select repository state",
-                        "view changed: " + RepoViewModel.VIEW_STATE
+                        "view changed: " + RepositorySelectedViewModel.VIEW_NAME
                 ),
                 events
         );
