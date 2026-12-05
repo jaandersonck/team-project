@@ -5,6 +5,8 @@ import entity.Repository;
 import org.junit.jupiter.api.Test;
 import use_case.DataAccessException;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -108,5 +110,31 @@ public class SelectRepositoryInteractorTest {
         SelectRepositoryInputBoundary interactor =
                 new SelectRepositoryInteractor(throwingDAO, failurePresenter);
         interactor.execute(inputData);
+    }
+
+    @Test
+    void failedSelectionKeepsPreviouslySelectedRepository() {
+        Repository current = new Repository("first", "alice");
+        InMemorySelectRepositoryDataAccessObject repositories =
+                new InMemorySelectRepositoryDataAccessObject(Map.of("alice/first", current));
+        repositories.setCurrentRepository(current);
+        List<String> errors = new ArrayList<>();
+        SelectRepositoryOutputBoundary presenter = new SelectRepositoryOutputBoundary() {
+            @Override
+            public void prepareSuccessView(SelectRepositoryOutputData outputData) {
+                fail("Selecting a missing repository should fail.");
+            }
+
+            @Override
+            public void prepareFailView(String errorMessage) {
+                errors.add(errorMessage);
+            }
+        };
+
+        new SelectRepositoryInteractor(repositories, presenter)
+                .execute(new SelectRepositoryInputData("alice", "missing"));
+
+        assertEquals(List.of("Repository:alice/missing not found"), errors);
+        assertSame(current, repositories.getCurrentRepository());
     }
 }
