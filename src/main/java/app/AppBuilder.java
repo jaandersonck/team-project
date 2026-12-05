@@ -121,7 +121,7 @@ public class AppBuilder {
      */
     public AppBuilder addSelectRepositoryUseCase() {
         final SelectRepositoryOutputBoundary selectRepositoryOutputBoundary = new SelectRepositoryPresenter(
-                selectRepositoryViewModel, repositorySelectedViewModel, viewManagerModel
+                selectRepositoryViewModel, viewManagerModel
         );
         final SelectRepositoryInputBoundary selectRepositoryInputBoundary = new SelectRepositoryInteractor(
                 gitHubDataAccessObject, selectRepositoryOutputBoundary);

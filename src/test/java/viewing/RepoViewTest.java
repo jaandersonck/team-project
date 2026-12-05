@@ -1,54 +1,60 @@
 package viewing;
 
-import javax.swing.JFrame;
+import java.awt.GraphicsEnvironment;
+import java.lang.reflect.InvocationTargetException;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import auxillary_test_classes.TestDataCreator;
-import entity.CommitTree;
-import interface_adapter.repo_viewer.CommitInfo;
+import interface_adapter.ViewManagerModel;
 import interface_adapter.repo_viewer.RepoViewModel;
-import interface_adapter.repo_viewer.RepoViewState;
-import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
-import use_case.repo_visualizer.RepoVisualizerDataAccessInterface;
+import interface_adapter.repo_viewer.RepoVisualizerPresenter;
 import use_case.repo_visualizer.RepoVisualizerInteractor;
-import use_case.repo_visualizer.RepoVisualizerOutputData;
-import use_case.repo_visualizer.RepoVisualizerOutputDatum;
 import view.RepoView;
 
-public class RepoViewTest {
-    private static CommitInfo[][] info;
-    @Test 
-    public void testOutput() {
-        //begin by filling info
-        RepoVisualizerInteractor interactor = new RepoVisualizerInteractor(new RepoVisualizerOutputBoundary() {
-        @Override 
-        public void prepareView(RepoVisualizerOutputData data) {
-            info = new CommitInfo[data.panels.length][data.panels[0].length];
-            for(int y = 0; y < data.panels.length; y++)
-                for(int x = 0; x < data.panels[y].length; x++) {
-                    RepoVisualizerOutputDatum datum = data.panels[y][x];
-                    info[y][x] = new CommitInfo(datum.author, datum.message, datum.date);
-                }
-        }}, new RepoVisualizerDataAccessInterface() {
-            @Override
-            public CommitTree getViewingTree() {
-                return TestDataCreator.genTestTree();
-            }   
-        });
-        interactor.execute();
-        //end filling info
-        
-        RepoViewModel model = new RepoViewModel();
-        model.setState(new RepoViewState(info));
-        RepoView view = new RepoView(model);
-        view.setVisible(true);
-        view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        while(view.isDisplayable()){} //loop prevents test from ending until panel is closed
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+
+class RepoViewTest {
+    @BeforeEach
+    void requireDisplay() {
+        assumeFalse(GraphicsEnvironment.isHeadless(), "RepoView creates a JFrame and needs a display.");
     }
-    @SuppressWarnings("unused")
-    @Test 
-    public void doesNotBreakWithDefaultViewModel() {
-        RepoView view = new RepoView(new RepoViewModel());
+
+    @Test
+    void showsFirstCommitFromRepositoryHistory() throws InterruptedException, InvocationTargetException {
+        SwingUtilities.invokeAndWait(() -> {
+            RepoViewModel model = new RepoViewModel();
+            RepoVisualizerPresenter presenter = new RepoVisualizerPresenter(new ViewManagerModel(), model);
+            new RepoVisualizerInteractor(presenter, TestDataCreator::genTestTree).execute();
+
+            RepoView view = new RepoView(model);
+            try {
+                JPanel firstRow = (JPanel) view.getContentPane().getComponent(0);
+                JPanel firstCommit = (JPanel) firstRow.getComponent(0);
+                JLabel author = (JLabel) firstCommit.getComponent(0);
+                assertEquals("A1", author.getText().trim());
+            }
+            finally {
+                view.dispose();
+            }
+        });
+    }
+
+    @Test
+    void defaultViewHasNoCommitRows() throws InterruptedException, InvocationTargetException {
+        SwingUtilities.invokeAndWait(() -> {
+            RepoView view = new RepoView(new RepoViewModel());
+            try {
+                assertEquals(0, view.getContentPane().getComponentCount());
+            }
+            finally {
+                view.dispose();
+            }
+        });
     }
 }
