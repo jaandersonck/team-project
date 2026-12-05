@@ -8,6 +8,7 @@ import java.util.Collection;
  */
 public class Repository {
     public final String owner;
+    public final String defaultBranch;
     public final String name;
 
     private Collection<Commit> commits;
@@ -22,6 +23,11 @@ public class Repository {
     private CommitTree viewingTree;
 
     public Repository(String name, String owner) {
+        this(name, owner, null);
+    }
+
+    public Repository(String name, String owner, String defaultBranch) {
+        this.defaultBranch = defaultBranch;
         this.name = name;
         this.owner = owner;
     }

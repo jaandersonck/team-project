@@ -1,60 +1,42 @@
 package viewing;
 
-import java.awt.GraphicsEnvironment;
-import java.lang.reflect.InvocationTargetException;
+import java.awt.Component;
+import java.awt.Container;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import auxillary_test_classes.TestDataCreator;
-import interface_adapter.ViewManagerModel;
 import interface_adapter.repo_viewer.RepoViewModel;
 import interface_adapter.repo_viewer.RepoVisualizerPresenter;
 import use_case.repo_visualizer.RepoVisualizerInteractor;
 import view.RepoView;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assertions.*;
 
 class RepoViewTest {
-    @BeforeEach
-    void requireDisplay() {
-        assumeFalse(GraphicsEnvironment.isHeadless(), "RepoView creates a JFrame and needs a display.");
-    }
-
     @Test
-    void showsFirstCommitFromRepositoryHistory() throws InterruptedException, InvocationTargetException {
+    void updatesExistingPanelWhenHistoryArrives() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             RepoViewModel model = new RepoViewModel();
-            RepoVisualizerPresenter presenter = new RepoVisualizerPresenter(new ViewManagerModel(), model);
-            new RepoVisualizerInteractor(presenter, TestDataCreator::genTestTree).execute();
-
             RepoView view = new RepoView(model);
-            try {
-                JPanel firstRow = (JPanel) view.getContentPane().getComponent(0);
-                JPanel firstCommit = (JPanel) firstRow.getComponent(0);
-                JLabel author = (JLabel) firstCommit.getComponent(0);
-                assertEquals("A1", author.getText().trim());
-            }
-            finally {
-                view.dispose();
-            }
+            assertTrue(labels(view).contains("No commits to display."));
+            RepoVisualizerPresenter presenter = new RepoVisualizerPresenter(model);
+            new RepoVisualizerInteractor(presenter, TestDataCreator::genTestTree).execute();
+            assertTrue(labels(view).containsAll(List.of("A1", "B1", "C1", "D1")));
+            assertFalse(labels(view).contains("No commits to display."));
         });
     }
 
-    @Test
-    void defaultViewHasNoCommitRows() throws InterruptedException, InvocationTargetException {
-        SwingUtilities.invokeAndWait(() -> {
-            RepoView view = new RepoView(new RepoViewModel());
-            try {
-                assertEquals(0, view.getContentPane().getComponentCount());
+    private List<String> labels(Container parent) {
+        List<String> result = new ArrayList<>();
+        for (Component child : parent.getComponents()) {
+            if (child instanceof JLabel) {
+                result.add(((JLabel) child).getText().trim());
+            } else if (child instanceof Container) {
+                result.addAll(labels((Container) child));
             }
-            finally {
-                view.dispose();
-            }
-        });
+        }
+        return result;
     }
 }

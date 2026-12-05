@@ -1,51 +1,59 @@
 package use_case.repo_visualizer;
 
+import java.util.ArrayList;
 import java.util.List;
-
+import java.util.function.Predicate;
+import entity.Commit;
 import entity.CommitTree;
 import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
 
-/**
- * VisualizerInteractor, prepares viewing tree for viewing
-*/
 public class RepoVisualizerInteractor implements RepoVisualizerInputBoundary {
+    private final RepoVisualizerOutputBoundary presenter;
+    private final RepoVisualizerDataAccessInterface data;
 
-    private RepoVisualizerOutputBoundary presenter;
-    private RepoVisualizerDataAccessInterface data;
     public RepoVisualizerInteractor(RepoVisualizerOutputBoundary presenter, RepoVisualizerDataAccessInterface data) {
         this.presenter = presenter;
         this.data = data;
     }
-    /**
-     * Produces a graph by which may be turned into a GUI panel by a presenter
-     * @param data The data given to run the interactor using
-     * @see use_case.repo_visualizer.RepoVisualizerInputBoundary#execute(use_case.repo_visualizer.RepoVisualizerDataAccessInterface)
-     */
-    @Override 
+
+    @Override
     public void execute() {
-        CommitTree viewing = data.getViewingTree();
-        //Depth defines the "height" of the repo (ie how many commits deep the furthest branch goes)
-        //the number of branches defines the "width," each branch needs a separate column, 1 is added to account for the empty node
-        int width = viewing.findAllBranches().size();
-        int depth = viewing.findDepth() + 1;
-        RepoVisualizerIntermediaryOutputData output = new RepoVisualizerIntermediaryOutputData(depth, width);
-        executeHelper(0, 0, viewing, output);
-        RepoVisualizerOutputData out = new RepoVisualizerOutputData(output);
-        presenter.prepareView(out);
+        execute(commit -> true);
     }
-    //branchY, the 
-    private void executeHelper(int xPos, int yPos, CommitTree viewingTree, RepoVisualizerIntermediaryOutputData outputData) {
-        while(viewingTree != null) {
-            outputData.graph[yPos][xPos] = viewingTree;
-            List<CommitTree> branches = viewingTree.getBranches();
-            int offset = xPos + 1; //offset for branches
-            for(int i = 0; i < branches.size(); i++) {
-                //Swap to yPos+1 to to move branches to the row below, currently branches are arranged laterally
-                executeHelper(offset, yPos, branches.get(i), outputData);   
-                offset += branches.get(i).findAllBranches().size();
+
+    public void execute(Predicate<Commit> visible) {
+        List<List<CommitTree>> lanes = new ArrayList<>();
+        CommitTree root = data.getViewingTree();
+        if (root != null && root.isFakeRoot()) {
+            for (CommitTree branch : root.getBranches()) {
+                addLane(branch, 0, lanes);
             }
-            viewingTree = viewingTree.getNextCommit();
-            yPos++;
+        } else if (root != null) {
+            addLane(root, 0, lanes);
+        }
+        int height = lanes.stream().mapToInt(List::size).max().orElse(0);
+        RepoVisualizerIntermediaryOutputData output = new RepoVisualizerIntermediaryOutputData(height, lanes.size());
+        for (int x = 0; x < lanes.size(); x++) {
+            List<CommitTree> lane = lanes.get(x);
+            for (int y = 0; y < lane.size(); y++) {
+                CommitTree node = lane.get(y);
+                if (node != null && visible.test(node.getCommit())) {
+                    output.graph[y][x] = node;
+                }
+            }
+        }
+        presenter.prepareView(new RepoVisualizerOutputData(output));
+    }
+
+    private void addLane(CommitTree node, int row, List<List<CommitTree>> lanes) {
+        List<CommitTree> lane = new ArrayList<>(java.util.Collections.nCopies(row, null));
+        lanes.add(lane);
+        while (node != null) {
+            lane.add(node);
+            for (CommitTree branch : node.getBranches()) {
+                addLane(branch, lane.size(), lanes);
+            }
+            node = node.getNextCommit();
         }
     }
 }

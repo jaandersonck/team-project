@@ -8,7 +8,7 @@ import entity.CommitTree;
 public class RepoVisualizerOutputData {
     public final RepoVisualizerOutputDatum[][] panels;
     public RepoVisualizerOutputData(RepoVisualizerIntermediaryOutputData data) {
-        panels = new RepoVisualizerOutputDatum[data.graph.length][data.graph[0].length];
+        panels = new RepoVisualizerOutputDatum[data.graph.length][data.width];
         for(int y = 0; y < data.graph.length; y++) {
             for(int x = 0; x < data.graph[y].length; x++) {
                 CommitTree dat = data.graph[y][x];

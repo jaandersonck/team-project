@@ -1,8 +1,11 @@
 package app;
 
 import data_access.*;
+import entity.CommitTree;
+import entity.Repository;
 import entity.UserFactory;
 import interface_adapter.ViewManagerModel;
+import interface_adapter.ViewState;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
@@ -12,7 +15,6 @@ import interface_adapter.pull_requests.PullRequestController;
 import interface_adapter.pull_requests.PullRequestPresenter;
 import interface_adapter.pull_requests.PullRequestsViewModel;
 import interface_adapter.repo_date_filter.RepoDateFilterController;
-import interface_adapter.repo_viewer.RepoViewController;
 import interface_adapter.repo_viewer.RepoViewModel;
 import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
 import interface_adapter.repo_viewer.RepoVisualizerPresenter;
@@ -30,8 +32,6 @@ import use_case.login.LoginOutputBoundary;
 import use_case.logout.LogoutInteractor;
 import use_case.pull_requests.PullRequestInteractor;
 import use_case.repo_date_filter.RepoDateFilterInteractor;
-import use_case.repo_visualizer.RepoVisualizerInputBoundary;
-import use_case.repo_visualizer.RepoVisualizerInteractor;
 import use_case.restore_session.RestoreSessionInteractor;
 import use_case.search_repository.*;
 import use_case.select_repository.SelectRepositoryInputBoundary;
@@ -46,6 +46,10 @@ import view.ViewManager;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
 import java.util.prefs.Preferences;
 
 public class AppBuilder {
@@ -71,6 +75,7 @@ public class AppBuilder {
 
     //Repository view
     private RepoView repositoryView;
+    private SwingWorker<?, ?> historyWorker;
     private RepoViewModel repoViewModel;
     private RepoVisualizerOutputBoundary repoVisualizerOutputBoundary;
     //Repository view date filter
@@ -159,15 +164,98 @@ public class AppBuilder {
     public AppBuilder addRepositoryViewUseCase() {
         repoViewModel = new RepoViewModel();
         repositoryView = new RepoView(repoViewModel);
-        final RepoVisualizerOutputBoundary viewOutput = new RepoVisualizerPresenter(viewManagerModel, repoViewModel);
-        final RepoVisualizerInputBoundary viewInput = new RepoVisualizerInteractor(viewOutput, gitHubDataAccessObject);
-        repositoryView.setController(new RepoViewController(viewInput));
+        repoVisualizerOutputBoundary = new RepoVisualizerPresenter(repoViewModel);
+        cardPanel.add(repositoryView, RepoViewModel.VIEW_STATE.toString());
+        repositoryView.onBranchSelected(this::loadBranchHistory);
+        repositorySelectedViewModel.addListener(this::loadRepositoryBranches);
         return this;
     }
-    /**Must be executed after {@link #addRepositoryViewUseCase()}, appends this view to the view use case*/ 
+
+    private void loadRepositoryBranches() {
+        final Repository selected = gitHubDataAccessObject.getCurrentRepository();
+        repoDateFilterView.reset();
+        repoDateFilterView.setVisible(false);
+        repositoryView.setBranches(List.of(), null);
+        repositoryView.showMessage("Loading branches…");
+
+        final Callable<List<String>> fetchBranches =
+                () -> gitHubDataAccessObject.getBranchesFromGithub(selected);
+        loadInBackground(selected, fetchBranches, branches -> {
+            if (branches.isEmpty()) {
+                repositoryView.showMessage("This repository has no branches.");
+                return;
+            }
+
+            String initial = selected.defaultBranch;
+            if (branches.contains("main")) {
+                initial = "main";
+            }
+            else if (!branches.contains(initial)) {
+                initial = branches.get(0);
+            }
+            repositoryView.setBranches(branches, initial);
+            loadBranchHistory(initial);
+        });
+    }
+
+    private void loadBranchHistory(String branch) {
+        final Repository selected = gitHubDataAccessObject.getCurrentRepository();
+        repoDateFilterView.setVisible(false);
+        repositoryView.showMessage("Loading commits for " + branch + "…");
+
+        final Callable<CommitTree> fetchHistory =
+                () -> gitHubDataAccessObject.fetchBranchHistory(selected, branch);
+        loadInBackground(selected, fetchHistory, tree -> {
+            selected.setViewingTree(tree);
+            repoDateFilterView.applyRange();
+            repoDateFilterView.setVisible(true);
+        });
+    }
+
+    private <T> void loadInBackground(
+            Repository repository,
+            Callable<T> fetch,
+            Consumer<T> display) {
+
+        if (historyWorker != null) {
+            historyWorker.cancel(true);
+        }
+
+        historyWorker = new SwingWorker<T, Void>() {
+            @Override
+            protected T doInBackground() throws Exception {
+                return fetch.call();
+            }
+
+            @Override
+            protected void done() {
+                final Repository currentRepository = gitHubDataAccessObject.getCurrentRepository();
+                if (this != historyWorker || isCancelled() || repository != currentRepository) {
+                    return;
+                }
+
+                try {
+                    display.accept(get());
+                }
+                catch (ExecutionException exception) {
+                    repositoryView.showMessage(
+                            "Could not load history: " + exception.getCause().getMessage());
+                }
+                catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    repositoryView.showMessage("Loading was interrupted.");
+                }
+            }
+        };
+        historyWorker.execute();
+    }
+
+    /** Appends the date filter after the repository view has been created. */
     public AppBuilder addRepositoryDateFilterUseCase() {
-        RepoDateFilterController controller = 
-            new RepoDateFilterController(new RepoDateFilterInteractor(gitHubDataAccessObject, repoVisualizerOutputBoundary));
+        final RepoDateFilterInteractor interactor =
+                new RepoDateFilterInteractor(gitHubDataAccessObject, repoVisualizerOutputBoundary);
+        final RepoDateFilterController controller = new RepoDateFilterController(interactor);
+
         repoDateFilterView = new RepoDateFilterView(repoViewModel, controller, repositoryView);
         return this;
     }
@@ -192,13 +280,13 @@ public class AppBuilder {
         return this;
     }
 
-    /** Registers the pull-request list as the destination for a successful repository selection. */
+    /** Registers the separate open pull requests screen. */
     public AppBuilder addPullRequestsView() {
         pullRequestsViewModel = new PullRequestsViewModel();
         final PullRequestsView pullRequestsView = new PullRequestsView(pullRequestsViewModel);
-        final JButton back = new JButton("Back to repositories");
+        final JButton back = new JButton("Back to repository");
         back.addActionListener(event -> {
-            viewManagerModel.setState(SelectRepositoryViewModel.SELECT_REPOSITORY);
+            viewManagerModel.setState(RepoViewModel.VIEW_STATE);
             viewManagerModel.notifyViewChanged();
         });
 
@@ -207,21 +295,35 @@ public class AppBuilder {
         navigation.add(back);
         repositoryCard.add(navigation, BorderLayout.NORTH);
         repositoryCard.add(pullRequestsView, BorderLayout.CENTER);
-        cardPanel.add(repositoryCard, RepositorySelectedViewModel.VIEW_NAME.toString());
+        cardPanel.add(repositoryCard, ViewState.OPEN_PULL_REQUESTS.toString());
         return this;
     }
 
-    /** Loads open pull requests for each newly selected owner/name pair. */
+    /** Connects the overview buttons to the picker and open pull requests. */
     public AppBuilder addPullRequestUseCase() {
         final PullRequestPresenter presenter = new PullRequestPresenter(pullRequestsViewModel);
         final PullRequestInteractor interactor = new PullRequestInteractor(gitHubDataAccessObject, presenter);
         final PullRequestController controller = new PullRequestController(interactor);
 
-        repositorySelectedViewModel.addListener(() -> {
+        final JButton back = new JButton("Back to repositories");
+        back.addActionListener(event -> {
+            viewManagerModel.setState(SelectRepositoryViewModel.SELECT_REPOSITORY);
+            viewManagerModel.notifyViewChanged();
+        });
+
+        final JButton open = new JButton("View open PRs");
+        open.addActionListener(event -> {
             final String repository = repositorySelectedViewModel.getState().getRepository();
             final String[] parts = repository.split("/", 2);
             controller.execute(parts[0], parts[1]);
+            viewManagerModel.setState(ViewState.OPEN_PULL_REQUESTS);
+            viewManagerModel.notifyViewChanged();
         });
+
+        final JPanel actions = new JPanel();
+        actions.add(back);
+        actions.add(open);
+        repositoryView.appendView(actions);
         return this;
     }
 

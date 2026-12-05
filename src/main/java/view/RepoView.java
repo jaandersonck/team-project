@@ -1,112 +1,154 @@
 package view;
 
+import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Rectangle;
+import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.function.Consumer;
 
 import javax.swing.BoxLayout;
-import javax.swing.JFrame;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.Scrollable;
 
 import interface_adapter.repo_viewer.CommitInfo;
-import interface_adapter.repo_viewer.RepoViewController;
 import interface_adapter.repo_viewer.RepoViewModel;
 import interface_adapter.repo_viewer.RepoViewModelListener;
 
-/**
- * The constructed view of the entire repository
-*/
-public class RepoView extends JFrame implements RepoViewModelListener, AppendableView {
-    private RepoViewModel model;
-    private JPanel[] rows;
-    private ArrayList<Component> appendedPanels = new ArrayList<Component>();
-    private RepoViewController controller;
+public class RepoView extends JPanel implements RepoViewModelListener, AppendableView {
+    private final RepoViewModel model;
+    private final JPanel history = new JPanel();
+    private final JPanel footer = new JPanel();
+    private final JComboBox<String> branches = new JComboBox<>();
+    private boolean updatingBranches;
 
     public RepoView(RepoViewModel model) {
+        super(new BorderLayout());
         this.model = model;
         model.addListener(this);
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentShown(ComponentEvent e) {
-                if(controller != null)
-                    controller.execute();
+
+        final JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        final JLabel branchLabel = new JLabel("Branch");
+        branchLabel.setLabelFor(branches);
+        branches.setPrototypeDisplayValue("feature/repository-overview");
+        branches.setEnabled(false);
+        toolbar.add(branchLabel);
+        toolbar.add(branches);
+        toolbar.add(new JLabel("Latest 100 commits"));
+        add(toolbar, BorderLayout.NORTH);
+
+        history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
+        footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
+        final JPanel content = new HistoryPanel();
+        content.add(history, BorderLayout.NORTH);
+        final JScrollPane scroll = new JScrollPane(
+                content,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        add(scroll, BorderLayout.CENTER);
+        add(footer, BorderLayout.SOUTH);
+        stateChanged();
+    }
+
+    public void setBranches(List<String> names, String selected) {
+        updatingBranches = true;
+        branches.setModel(new DefaultComboBoxModel<>(names.toArray(new String[0])));
+        branches.setSelectedItem(selected);
+        branches.setEnabled(!names.isEmpty());
+        updatingBranches = false;
+    }
+
+    public void onBranchSelected(Consumer<String> listener) {
+        branches.addActionListener(event -> {
+            final String selected = (String) branches.getSelectedItem();
+            if (!updatingBranches && selected != null) {
+                listener.accept(selected);
             }
         });
-        constructView();
     }
-    /**
-     * Changes the controller to the one provided
-     * @param controller The controller to be used
-     */
-    public void setController(RepoViewController controller) {
-        this.controller = controller;
+
+    public void showMessage(String message) {
+        history.removeAll();
+        history.add(new JLabel(message));
+        history.revalidate();
+        history.repaint();
     }
-    @Override 
-    /**
-     * Appends panel, ensures appended panels are kept between view model updates
-     */
-    public void appendView(Component comp) {
-        appendedPanels.add(comp);
-        add(comp);
+
+    @Override
+    public void appendView(Component component) {
+        footer.add(component);
     }
-    /**
-     * Uses the view model to manufacture the repository view
-     * @param model the view model
-     */
-    private void constructView() {
-        if(model.getState() == null)
-            return;
-        //find maximum width, all panels will be padded by this value to ensure a consistent display
-        int maxWidth = 0;
-        for (CommitInfo[] infoRow : model.getState().panels) {
-            for (CommitInfo commitInfo : infoRow) {
-                maxWidth = Math.max(maxWidth, commitInfo.author.length());
-                maxWidth = Math.max(maxWidth, commitInfo.message.length());
-                if (commitInfo.date != null)
-                    maxWidth = Math.max(maxWidth, commitInfo.date.toString().length());
-            }
-        }
-        setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
-        rows = new JPanel[model.getState().panels.length];
-        for(int y = 0; y < rows.length; y++) { //begin creation of the frames to be viewed
-            JPanel rowPanel = new JPanel();
-            rowPanel.setLayout(new BoxLayout(rowPanel, BoxLayout.X_AXIS));
-            rows[y] = rowPanel;
-            CommitInfo[] rowData = model.getState().panels[y];
-            for(int x = 0; x < rowData.length; x++) {
-                CommitInfo info = rowData[x];
-                String fAuthor = rightPad(info.author, ' ', maxWidth);
-                String fMessage = rightPad(info.message, ' ', maxWidth);
-                String fDate = rightPad("", ' ', maxWidth);
-                if(info.date != null)
-                    fDate = rightPad(info.date.toString(), ' ', maxWidth);
-                rowPanel.add(new CommitTreeNodePanel(fAuthor, fMessage, fDate));
-            }
-            add(rowPanel);
-        }
-        for (Component component : appendedPanels) //Reapply appended panels
-            add(component);
-    }
-    /**
-     * Runs upon an update to the listened to view model
-     */
-    @Override 
+
+    @Override
     public void stateChanged() {
-        this.removeAll();
-        constructView();
+        final List<CommitInfo> commits = new ArrayList<>();
+        if (model.getState() != null) {
+            for (CommitInfo[] row : model.getState().panels) {
+                for (CommitInfo info : row) {
+                    if (info.date != null || !info.author.isEmpty() || !info.message.isEmpty()) {
+                        commits.add(info);
+                    }
+                }
+            }
+        }
+
+        if (commits.isEmpty()) {
+            showMessage("No commits to display.");
+            return;
+        }
+
+        final Comparator<Date> newestFirst = Comparator.nullsLast(Comparator.reverseOrder());
+        commits.sort(Comparator.comparing(info -> info.date, newestFirst));
+
+        final DateFormat format =
+                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
+        history.removeAll();
+        for (CommitInfo info : commits) {
+            final String date = info.date == null ? "" : format.format(info.date);
+            history.add(new CommitTreeNodePanel(info.author, info.message, date));
+        }
+        history.revalidate();
+        history.repaint();
     }
-    /**
-     * Appends characters to the right of a string until its length is equivalent to the given value
-     * @param str The string to pad
-     * @param padder The character to pad the string with
-     * @param length Target string length
-     * @return The padded string
-     */
-    private static String rightPad(String str, char padder, int length) {
-        StringBuilder builder = new StringBuilder(str);
-        for (int i = 0; i < length - str.length(); i++) 
-            builder.append(padder);
-        return builder.toString();
+
+    /** Keeps wrapped messages within the viewport when the window is resized. */
+    private static class HistoryPanel extends JPanel implements Scrollable {
+        HistoryPanel() {
+            super(new BorderLayout());
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return new Dimension(720, 380);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
+            return 20;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
+            return Math.max(20, visible.height - 20);
+        }
     }
 }
