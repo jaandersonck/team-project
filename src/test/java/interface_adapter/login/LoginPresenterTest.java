@@ -19,6 +19,7 @@ public class LoginPresenterTest {
         selectRepositoryViewModel = new SelectRepositoryViewModel();
         loginViewModel = new LoginViewModel();
         viewManagerModel = new ViewManagerModel();
+        viewManagerModel.setState(LoginViewModel.VIEW_NAME);
         loginPresenter = new LoginPresenter(viewManagerModel, selectRepositoryViewModel, loginViewModel);
     }
 
@@ -70,7 +71,7 @@ public class LoginPresenterTest {
         assertNull(selectRepositoryViewModel.getState().getUsername());
 
         // check that the presenter did not switch the current view
-        assertEquals("", viewManagerModel.getCurrentViewState());
+        assertEquals(LoginViewModel.VIEW_NAME, viewManagerModel.getCurrentViewState());
     }
 
 }

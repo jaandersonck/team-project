@@ -1,33 +1,38 @@
 package use_case.repository_view;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import auxillary_test_classes.TestDataCreator;
-import entity.CommitTree;
-import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
-import use_case.repo_visualizer.RepoVisualizerDataAccessInterface;
 import use_case.repo_visualizer.RepoVisualizerInteractor;
 import use_case.repo_visualizer.RepoVisualizerOutputData;
+import use_case.repo_visualizer.RepoVisualizerOutputDatum;
 
-public class RepoVisualizerInteractorTest {
-    @Test 
-    public void repoVisualizerInteractorTest() {
-        RepoVisualizerInteractor interactor = new RepoVisualizerInteractor(new RepoVisualizerOutputBoundary() {
-            @Override 
-            public void prepareView(RepoVisualizerOutputData data) { 
-                for(int i = 0; i < data.panels.length; i++) {
-                    for(int x = 0; x < data.panels[i].length; x++)
-                        if(!data.panels[i][x].isNull())
-                            System.out.print(data.panels[i][x].author); //pull out identifier from author
-                    System.out.print("\n");
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class RepoVisualizerInteractorTest {
+    @Test
+    void branchedHistoryIncludesEveryCommitExactlyOnce() {
+        List<RepoVisualizerOutputData> views = new ArrayList<>();
+        RepoVisualizerInteractor interactor =
+                new RepoVisualizerInteractor(views::add, TestDataCreator::genTestTree);
+
+        interactor.execute();
+
+        assertEquals(1, views.size());
+        List<String> commits = new ArrayList<>();
+        // The fixture uses each commit's ID as its author.
+        for (RepoVisualizerOutputDatum[] row : views.get(0).panels) {
+            for (RepoVisualizerOutputDatum panel : row) {
+                if (!panel.isNull()) {
+                    commits.add(panel.author);
                 }
             }
-        }, new RepoVisualizerDataAccessInterface() {
-            @Override
-            public CommitTree getViewingTree() {
-                return TestDataCreator.genTestTree();
-            }   
-        });
-        interactor.execute();
+        }
+        Collections.sort(commits);
+        assertEquals(List.of("A1", "A2", "A3", "B1", "B2", "C1", "D1"), commits);
     }
 }
