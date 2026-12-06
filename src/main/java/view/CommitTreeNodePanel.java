@@ -2,6 +2,7 @@ package view;
 
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Insets;
 
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
@@ -13,6 +14,7 @@ import javax.swing.JTextArea;
  * Panel that displays commit data
  */
 public class CommitTreeNodePanel extends JPanel {
+    private final JTextArea messageArea;
 
     public CommitTreeNodePanel(String author, String message, String date, int messageColumns) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));

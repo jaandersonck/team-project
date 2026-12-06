@@ -16,7 +16,7 @@ public class RepoVisualizerPresenter implements RepoVisualizerOutputBoundary {
             for(int x = 0; x < data.panels[i].length; x++) {
                 RepoVisualizerOutputDatum datum = data.panels[i][x];
                 panels[i][x] = new CommitInfo(
-                        datum.author, datum.message, datum.date, datum.sha, datum.parentShas);
+                        datum.author, datum.message, datum.date, datum.sha, datum.parentShas, datum.branchName);
             }
         }
         viewModel.setState(new RepoViewState(panels));
