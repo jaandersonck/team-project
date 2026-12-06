@@ -113,6 +113,13 @@ GitHub repo analyzer allows members across a software development team to quickl
 
 ### Use Case 4.1: Generate the commit tree
 - **Story:** US4 · **Actor:** none (runs inside UC4's data access object) · **Precondition:** a repository is selected (UC2).
+- **Main flow:**
+	1. The data access object lists the selected repository's branches; the first branch listed is treated as the default.
+	2. For each branch, it fetches that branch's commits and turns each one into a `Commit` (SHA, parent SHAs, author, message, date).
+	3. `CommitTreeFactory` finds each branch's head, then labels commits with their branch from bottom-up.
+	4. It maps each commit to the commits whose first parent it is, and treats every commit whose first parent wasn't fetched as a root.
+	5. Under a fake root, it builds the default branch's line first, then each other root's line: a child on the same branch becomes the node's `nextCommit`, and any other child starts one of the node's `branches`.
+	6. The tree is stored as the `Repository`'s pure tree, and a deep copy (`genericClone()`) becomes the viewing tree that UC4 and UC5 read.
 - **Alternative flows:**
 	- No commits → no tree is returned, and UC4 shows its empty-repository message.
 	- A parent beyond `maxCommits` → that commit is marked as cut off.
