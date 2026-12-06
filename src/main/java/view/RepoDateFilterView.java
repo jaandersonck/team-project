@@ -5,6 +5,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -31,6 +32,8 @@ public class RepoDateFilterView extends JPanel {
         setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
         formerField = new JTextField(10); //length of DD/MM/YYYY
         latterField = new JTextField(10);
+        formerField.setMaximumSize(formerField.getPreferredSize());
+        latterField.setMaximumSize(latterField.getPreferredSize());
         formerField.addActionListener(new ActionListener() {
             @Override 
             public void actionPerformed(ActionEvent event) {
@@ -63,6 +66,7 @@ public class RepoDateFilterView extends JPanel {
         end.setLabelFor(latterField);
         add(end);
         add(latterField);
+        add(Box.createHorizontalGlue());
         appendedTo.appendView(this);
     }
 
