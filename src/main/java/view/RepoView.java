@@ -88,17 +88,13 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
             showMessage("No commits to display.");
             return;
         }
-        //find maximum width, all panels will be padded by this value to ensure a consistent display
-        int maxWidth = 0;
-        for (CommitInfo[] infoRow : model.getState().panels) {
-            for (CommitInfo commitInfo : infoRow) {
-                maxWidth = Math.max(maxWidth, commitInfo.author.length());
-                maxWidth = Math.max(maxWidth, commitInfo.message.length());
-                if (commitInfo.date != null)
-                    maxWidth = Math.max(maxWidth, dates.format(commitInfo.date).length());
-            }
-        }
-        if (maxWidth == 0) {
+        //find maximum width per column, all panels will be padded by this value to ensure a consistent display
+        int[] maxWidth = findMaxWidthPerColumn();
+        //Ensure at least one column has a width greater than 0
+        int widthCheck = 0;
+        for (int width : maxWidth) 
+            widthCheck = Math.max(widthCheck, width);
+        if (widthCheck == 0) {
             showMessage("No commits to display.");
             return;
         }
@@ -110,15 +106,35 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
             CommitInfo[] rowData = model.getState().panels[y];
             for(int x = 0; x < rowData.length; x++) {
                 CommitInfo info = rowData[x];
-                String fAuthor = rightPad(info.author, ' ', maxWidth);
-                String fMessage = rightPad(info.message, ' ', maxWidth);
-                String fDate = rightPad("", ' ', maxWidth);
+                String fAuthor = rightPad(info.author, ' ', maxWidth[x]);
+                String fMessage = rightPad(info.message, ' ', maxWidth[x]);
+                String fDate = rightPad("", ' ', maxWidth[x]);
                 if(info.date != null)
-                    fDate = rightPad(dates.format(info.date), ' ', maxWidth);
+                    fDate = rightPad(dates.format(info.date), ' ', maxWidth[x]);
                 rowPanel.add(new CommitTreeNodePanel(fAuthor, fMessage, fDate));
             }
             history.add(rowPanel);
         }
+    }
+    /**
+     * Finds and returns maximum width per column from the view model state
+     * <br>all panels will be padded by this value to ensure a consistent display
+     * @return An int[] containing maximum widths per column
+     */
+    private int[] findMaxWidthPerColumn() {
+        int columnNum = model.getState().panels[0].length;
+        int rowNum = model.getState().panels.length;
+        int[] maxWidth = new int[columnNum];
+        for(int x = 0; x < columnNum; x++) //select column, x value
+            for(int y = 0; y < rowNum; y++) { //select row, y value 
+                CommitInfo info = model.getState().panels[y][x];
+                maxWidth[x] = Math.max(maxWidth[x], info.author.length());
+                maxWidth[x] = Math.max(maxWidth[x], info.message.length());
+                if (info.date != null)
+                    maxWidth[x] = Math.max(maxWidth[x], dates.format(info.date).length());
+                maxWidth[x]++; //ensures columns do not touch
+            }
+        return maxWidth;
     }
     /**
      * Runs upon an update to the listened to view model
