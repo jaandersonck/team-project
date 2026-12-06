@@ -30,7 +30,7 @@ public class RepoVisualizerInteractor implements RepoVisualizerInputBoundary {
         // The synthetic root sits outside the grid; its children start at (0, 0).
         int start = viewing != null && viewing.isFakeRoot() ? -1 : 0;
         executeHelper(start, start, viewing, output);
-        RepoVisualizerOutputData out = new RepoVisualizerOutputData(output);
+        RepoVisualizerOutputData out = new RepoVisualizerOutputData(output, viewing);
         presenter.prepareView(out);
     }
     //branchY, the

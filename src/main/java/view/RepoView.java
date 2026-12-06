@@ -9,7 +9,6 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.text.DateFormat;
 import javax.swing.JLabel;
-import javax.swing.JScrollPane;
 import javax.swing.JPanel;
 
 import interface_adapter.repo_viewer.CommitInfo;
@@ -28,13 +27,14 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
     private final CommitConnectionsPanel history = new CommitConnectionsPanel();
     private final DateFormat dates = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
     private RepoViewController controller;
+    private final CommitGraphScrollPane scroll;
 
     public RepoView(RepoViewModel model) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
         JPanel content = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
         content.add(history);
-        JScrollPane scroll = new JScrollPane(content);
+        scroll = new CommitGraphScrollPane(content, history);
         scroll.setPreferredSize(new Dimension(800, 420));
         scroll.getVerticalScrollBar().setUnitIncrement(24);
         add(scroll);
@@ -77,6 +77,7 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
     public void showMessage(String message) {
         history.removeAll();
         history.add(new JLabel(message));
+        scroll.setCommitColumns(new CommitInfo[0][]);
         history.revalidate();
         history.repaint();
     }
@@ -114,10 +115,12 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
                 if(info.date != null)
                     fDate = rightPad(dates.format(info.date), ' ', paddedWidth);
                 final int messageColumns = Math.max(1, Math.min(maxWidth[x], MAX_MESSAGE_COLUMNS));
-                rowPanel.add(new CommitTreeNodePanel(fAuthor, info.message, fDate, messageColumns));
+                rowPanel.add(new CommitTreeNodePanel(
+                        fAuthor, info.message, fDate, messageColumns, scroll.getCommitFontSize()));
             }
             history.addCommitRow(rowPanel, rowData);
         }
+        scroll.setCommitColumns(model.getState().panels);
     }
     /**
      * Finds and returns maximum width per column from the view model state
