@@ -162,6 +162,7 @@ GitHub repo analyzer allows members across a software development team to quickl
 | Yusuke Ichiba            | UC2: Select a repository        |
 | Jason Luo            | UC8: Search repositories   |
 | Taha Tahir            | UC4: View the commit tree      |
+| Taha Tahir            | UC5: Filter the commit tree by a time period      |
 | Jack Anderson| UC4.1: Generate the commit tree|
 | Yusuke Ichiba            | UC7: Log Out       |
 | Jason Luo            | UC6: View open pull requests |
@@ -172,6 +173,7 @@ GitHub repo analyzer allows members across a software development team to quickl
 - **`Commit`:** one git commit.
 - **`CommitTree`:** a branch's commit history as a tree of `Commit`s. Created by **`CommitTreeFactory`**.
 - **`Repository`:** the selected repository, caching commits as fetched, and a copy of a `CommitTree` for viewing.
+- **`Pull request`:** an entity representing an open pull request, containing its name, publisher and age. 
 
 ---  
 ## API Usage  
@@ -181,15 +183,15 @@ GitHub repo analyzer allows members across a software development team to quickl
 ---  
 ## Design Diagrams  
 ![Login view mockup](images/login_mockup.png)
-![View flow](images/view_flow.png)
 ![Select repository mockup](images/select_repository_mockup.png)
 ### UML Class Diagram  
 ### Sequence Diagrams  
 ---  
 ## How to Run  
-[Instructions for running the program.]  
----  
-## Notes  
-[Any additional project information.]
+A working internet connection is required. 
+
+Clone the app from source `git clone https://github.com/jaandersonck/team-project`\
+Compile the app `mvn clean compile exec:java -Dexec.mainClass=app.Main`\
+A valid GitHub issued token is required to log in. We suggest a tightly scoped Read-Only token, obtained from GitHub -> Settings -> Developer Settings -> Fine Grained Token.\
 
 ## Annotations
