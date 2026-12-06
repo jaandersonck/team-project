@@ -61,6 +61,8 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
                 }
         );
 
+        tokenInputField.addActionListener(event -> logIn.doClick(0));
+
         tokenInputField.getDocument().addDocumentListener(new DocumentListener() {
 
             private void documentListenerHelper() {
