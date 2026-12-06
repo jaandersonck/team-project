@@ -173,7 +173,6 @@ public class AppBuilder {
         repoDateFilterView = new RepoDateFilterView(repoViewModel, controller, repositoryView);
         final RepositoryHistoryInteractor history = new RepositoryHistoryInteractor(gitHubDataAccessObject);
         final RepositoryHistoryLoader loader = new RepositoryHistoryLoader(history, repositoryView, repoDateFilterView);
-        repositoryView.onBranchSelected(loader::loadBranchHistory);
         repositorySelectedViewModel.addListener(loader::loadRepositoryBranches);
         return this;
     }

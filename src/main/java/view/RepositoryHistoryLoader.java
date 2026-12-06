@@ -16,19 +16,22 @@ public class RepositoryHistoryLoader {
     private final RepositoryHistoryInteractor interactor;
     private final RepoView repositoryView;
     private final RepoDateFilterView repoDateFilterView;
+    private final BranchSelectorView branchesView = new BranchSelectorView();
     private SwingWorker<?, ?> historyWorker;
 
     public RepositoryHistoryLoader(RepositoryHistoryInteractor interactor, RepoView view, RepoDateFilterView filter) {
         this.interactor = interactor;
         this.repositoryView = view;
         this.repoDateFilterView = filter;
+        view.appendView(branchesView, true);
+        branchesView.onBranchSelected(this::loadBranchHistory);
     }
 
     public void loadRepositoryBranches() {
         final Repository selected = interactor.currentRepository();
         repoDateFilterView.reset();
         repoDateFilterView.setVisible(false);
-        repositoryView.setBranches(List.of(), null);
+        branchesView.setBranches(List.of(), null);
         repositoryView.showMessage("Loading branches…");
 
         final Callable<List<String>> fetchBranches =
@@ -40,10 +43,10 @@ public class RepositoryHistoryLoader {
             }
 
             final List<String> choices = new ArrayList<>(branches);
-            choices.add(0, RepoView.ALL_BRANCHES);
+            choices.add(0, BranchSelectorView.ALL_BRANCHES);
             final String preferred = branches.contains("main") ? "main" : selected.defaultBranch;
             final String initial = branches.contains(preferred) ? preferred : branches.get(0);
-            repositoryView.setBranches(choices, initial);
+            branchesView.setBranches(choices, initial);
             loadBranchHistory(initial);
         });
     }
@@ -54,7 +57,7 @@ public class RepositoryHistoryLoader {
         repositoryView.showMessage("Loading commits for " + branch + "…");
 
         final Callable<CommitTree> fetchHistory =
-                () -> interactor.history(selected, RepoView.ALL_BRANCHES.equals(branch) ? null : branch);
+                () -> interactor.history(selected, BranchSelectorView.ALL_BRANCHES.equals(branch) ? null : branch);
         loadInBackground(selected, fetchHistory, tree -> {
             interactor.selectHistory(selected, tree);
             repoDateFilterView.applyRange();

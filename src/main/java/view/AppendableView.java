@@ -2,10 +2,12 @@ package view;
 
 import java.awt.Component;
 
-/**
- * Defines a JFrame which can have further panels appended to it 
- * (allows for behaviour diverging from typical add())
- */
+/** A view that accepts panels before or after its main content. */
 public interface AppendableView {
-    public void appendView(Component panel);
+    default void appendView(Component panel) {
+        appendView(panel, false);
+    }
+
+    /** Pass true to insert the panel first, or false to append it last. */
+    void appendView(Component panel, boolean first);
 }
