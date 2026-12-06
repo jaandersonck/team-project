@@ -1,7 +1,7 @@
 package view;
 
 import java.awt.Color;
-import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
@@ -15,6 +15,8 @@ import interface_adapter.repo_viewer.RepoViewModel;
 
 public class RepoDateFilterView extends JPanel {
     private RepoDateFilterController controller;
+    private String formerDate;
+    private String latterDate;
     private JTextField formerField;
     private JTextField latterField;
     /**
@@ -24,34 +26,56 @@ public class RepoDateFilterView extends JPanel {
      */
     public RepoDateFilterView(RepoViewModel model, RepoDateFilterController controllerGiven, AppendableView appendedTo) {
         controller = controllerGiven;
-        setBorder(BorderFactory.createLineBorder(Color.black));
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(Color.black),
+                "Filter commits by date (DD/MM/YYYY). Press Enter in either field to apply."));
+        setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
         formerField = new JTextField(10); //length of DD/MM/YYYY
         latterField = new JTextField(10);
-        final ActionListener apply = event -> applyRange();
-        formerField.addActionListener(apply);
-        latterField.addActionListener(apply);
+        formerField.addActionListener(new ActionListener() {
+            @Override 
+            public void actionPerformed(ActionEvent event) {
+                String textField = formerField.getText();
+                if (!textField.equals(formerDate) || !latterField.getText().equals(latterDate)) {
+                    latterDate = latterField.getText();
+                    controller.execute(textField, latterDate);
+                }
+                formerDate = textField;
+            }
+        });
+        latterField.addActionListener(new ActionListener() {
+            @Override 
+            public void actionPerformed(ActionEvent event) {
+                String textField = latterField.getText();
+                if (!textField.equals(latterDate) || !formerField.getText().equals(formerDate)) {
+                    formerDate = formerField.getText();
+                    controller.execute(formerDate, textField);
+                }
+                latterDate = textField;
+            }
+        });
 
-        add(new JLabel("Filter commits by date (DD/MM/YYYY). Press Enter in either field to apply."));
-        final JPanel fields = new JPanel(new FlowLayout(FlowLayout.LEADING));
-        final JLabel start = new JLabel("Start date");
-        final JLabel end = new JLabel("End date");
+        JLabel start = new JLabel("Start date");
         start.setLabelFor(formerField);
+        add(start);
+        add(formerField);
+        add(new JLabel("   ")); //Adds a small amount of space between entries
+        JLabel end = new JLabel("End date");
         end.setLabelFor(latterField);
-        fields.add(start);
-        fields.add(formerField);
-        fields.add(end);
-        fields.add(latterField);
-        add(fields);
+        add(end);
+        add(latterField);
         appendedTo.appendView(this);
     }
 
     public void applyRange() {
-        controller.execute(formerField.getText(), latterField.getText());
+        formerDate = formerField.getText();
+        latterDate = latterField.getText();
+        controller.execute(formerDate, latterDate);
     }
 
     public void reset() {
         formerField.setText("");
         latterField.setText("");
+        formerDate = null;
+        latterDate = null;
     }
 }

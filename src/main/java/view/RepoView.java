@@ -1,47 +1,75 @@
 package view;
 
-import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
+import javax.swing.BoxLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.text.DateFormat;
-
-import javax.swing.BoxLayout;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JPanel;
 
 import interface_adapter.repo_viewer.CommitInfo;
+import interface_adapter.repo_viewer.RepoViewController;
 import interface_adapter.repo_viewer.RepoViewModel;
 import interface_adapter.repo_viewer.RepoViewModelListener;
 
+/**
+ * The constructed view of the entire repository
+*/
 public class RepoView extends JPanel implements RepoViewModelListener, AppendableView {
+    private RepoViewModel model;
     private JPanel[] rows;
-    private final RepoViewModel model;
     private final JPanel history = new JPanel();
-    private final JPanel footer = new JPanel();
-    private final JPanel header = new JPanel();
+    private final DateFormat dates = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
+    private RepoViewController controller;
 
     public RepoView(RepoViewModel model) {
-        super(new BorderLayout());
-        this.model = model;
-        model.addListener(this);
-
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
-        final JPanel content = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
+        JPanel content = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
         content.add(history);
-        final JScrollPane scroll = new JScrollPane(
-                content,
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        JScrollPane scroll = new JScrollPane(content);
         scroll.setPreferredSize(new Dimension(800, 420));
         scroll.getVerticalScrollBar().setUnitIncrement(24);
-        add(scroll, BorderLayout.CENTER);
-        add(header, BorderLayout.NORTH);
-        add(footer, BorderLayout.SOUTH);
-        stateChanged();
+        add(scroll);
+        this.model = model;
+        model.addListener(this);
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                if(controller != null)
+                    controller.execute();
+            }
+        });
+        constructView();
+    }
+    /**
+     * Changes the controller to the one provided
+     * @param controller The controller to be used
+     */
+    public void setController(RepoViewController controller) {
+        this.controller = controller;
+    }
+    @Override 
+    /**
+     * Appends panel, ensures appended panels are kept between view model updates
+     */
+    public void appendView(Component comp) {
+        add(comp);
+    }
+    @Override
+    public void appendView(Component comp, boolean first) {
+        if (first) {
+            add(comp, 0);
+        } else {
+            appendView(comp);
+        }
+        revalidate();
+        repaint();
     }
 
     public void showMessage(String message) {
@@ -51,34 +79,16 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
         history.repaint();
     }
 
-    @Override
-    public void appendView(Component component, boolean first) {
-        if (first) {
-            header.add(component, 0);
-        } else {
-            footer.add(component);
-        }
-        revalidate();
-        repaint();
-    }
-
-    @Override
-    public void stateChanged() {
-        if (model.getState() == null) {
+    /**
+     * Uses the view model to manufacture the repository view
+     * @param model the view model
+     */
+    private void constructView() {
+        if(model.getState() == null) {
             showMessage("No commits to display.");
             return;
         }
-
-        history.removeAll();
-        constructView();
-        history.revalidate();
-        history.repaint();
-    }
-
-    /** Builds the rows and branch columns using the repository visualizer's layout. */
-    private void constructView() {
         //find maximum width, all panels will be padded by this value to ensure a consistent display
-        final DateFormat dates = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
         int maxWidth = 0;
         for (CommitInfo[] infoRow : model.getState().panels) {
             for (CommitInfo commitInfo : infoRow) {
@@ -88,7 +98,6 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
                     maxWidth = Math.max(maxWidth, dates.format(commitInfo.date).length());
             }
         }
-
         if (maxWidth == 0) {
             showMessage("No commits to display.");
             return;
@@ -111,7 +120,16 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
             history.add(rowPanel);
         }
     }
-
+    /**
+     * Runs upon an update to the listened to view model
+     */
+    @Override 
+    public void stateChanged() {
+        history.removeAll();
+        constructView();
+        history.revalidate();
+        history.repaint();
+    }
     /**
      * Appends characters to the right of a string until its length is equivalent to the given value
      * @param str The string to pad
@@ -121,7 +139,7 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
      */
     private static String rightPad(String str, char padder, int length) {
         StringBuilder builder = new StringBuilder(str);
-        for (int i = 0; i < length - str.length(); i++)
+        for (int i = 0; i < length - str.length(); i++) 
             builder.append(padder);
         return builder.toString();
     }
