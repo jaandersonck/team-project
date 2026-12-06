@@ -27,6 +27,7 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
     private SelectRepositoryController selectRepositoryController;
 
     private final JPanel repositoryListPanel = new JPanel();
+    private final JScrollPane repositoryScroll = new JScrollPane(repositoryListPanel);
     private final JLabel repositoryErrorField = new JLabel();
     private final List<JButton> buttons = new ArrayList<>();
     private final JLabel title = new JLabel("Select Repository");
@@ -42,16 +43,18 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
         this.selectRepositoryViewModel = selectRepositoryViewModel;
         this.selectRepositoryViewModel.addListener(this);
 
-        this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setLayout(new BorderLayout());
+        final JPanel header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
 
         final JPanel logoutPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         logoutButton.addActionListener(this);
         logoutPanel.add(logoutButton);
-        this.add(logoutPanel);
+        header.add(logoutPanel);
 
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
-        this.add(title);
-        this.add(repositoryErrorField);
+        header.add(title);
+        header.add(repositoryErrorField);
 
         final JPanel searchPanel = new JPanel();
 
@@ -59,12 +62,15 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
         searchPanel.add(searchButton);
 
         searchButton.addActionListener(this);
+        searchField.addActionListener(event -> searchButton.doClick(0));
 
-        this.add(searchPanel);
+        header.add(searchPanel);
 
         repositoryListPanel.setLayout(new BoxLayout(repositoryListPanel, BoxLayout.Y_AXIS));
-        this.add(repositoryListPanel);
-
+        repositoryScroll.setPreferredSize(new Dimension(480, 320));
+        repositoryScroll.getVerticalScrollBar().setUnitIncrement(20);
+        add(header, BorderLayout.NORTH);
+        add(repositoryScroll, BorderLayout.CENTER);
 
         // Populate the search results with the User's repositories, defined that that's what an empty search term does
         // for the search case
@@ -103,6 +109,7 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
             title.setText("Select Repository - " + username);
         }
         buildRepositoryButtons();
+        repositoryScroll.getViewport().setViewPosition(new Point(0, 0));
         repositoryListPanel.revalidate();
         repositoryListPanel.repaint();
 
