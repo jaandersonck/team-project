@@ -115,8 +115,7 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
                 if(info.date != null)
                     fDate = rightPad(dates.format(info.date), ' ', paddedWidth);
                 final int messageColumns = Math.max(1, Math.min(maxWidth[x], MAX_MESSAGE_COLUMNS));
-                rowPanel.add(new CommitTreeNodePanel(
-                        fAuthor, info.message, fDate, messageColumns, scroll.getCommitFontSize()));
+                rowPanel.add(new CommitTreeNodePanel(fAuthor, info.message, fDate, messageColumns));
             }
             history.addCommitRow(rowPanel, rowData);
         }
