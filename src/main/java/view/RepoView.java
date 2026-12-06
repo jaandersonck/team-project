@@ -3,10 +3,13 @@ package view;
 import java.awt.Component;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.util.ArrayList;
 
 import javax.swing.BoxLayout;
-import javax.swing.JFrame;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.text.DateFormat;
+import javax.swing.JLabel;
+import javax.swing.JScrollPane;
 import javax.swing.JPanel;
 
 import interface_adapter.repo_viewer.CommitInfo;
@@ -17,13 +20,22 @@ import interface_adapter.repo_viewer.RepoViewModelListener;
 /**
  * The constructed view of the entire repository
 */
-public class RepoView extends JFrame implements RepoViewModelListener, AppendableView {
+public class RepoView extends JPanel implements RepoViewModelListener, AppendableView {
     private RepoViewModel model;
     private JPanel[] rows;
-    private ArrayList<Component> appendedPanels = new ArrayList<Component>();
+    private final JPanel history = new JPanel();
+    private final DateFormat dates = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
     private RepoViewController controller;
 
     public RepoView(RepoViewModel model) {
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        history.setLayout(new BoxLayout(history, BoxLayout.Y_AXIS));
+        JPanel content = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
+        content.add(history);
+        JScrollPane scroll = new JScrollPane(content);
+        scroll.setPreferredSize(new Dimension(800, 420));
+        scroll.getVerticalScrollBar().setUnitIncrement(24);
+        add(scroll);
         this.model = model;
         model.addListener(this);
         addComponentListener(new ComponentAdapter() {
@@ -47,16 +59,35 @@ public class RepoView extends JFrame implements RepoViewModelListener, Appendabl
      * Appends panel, ensures appended panels are kept between view model updates
      */
     public void appendView(Component comp) {
-        appendedPanels.add(comp);
         add(comp);
     }
+    @Override
+    public void appendView(Component comp, boolean first) {
+        if (first) {
+            add(comp, 0);
+        } else {
+            appendView(comp);
+        }
+        revalidate();
+        repaint();
+    }
+
+    public void showMessage(String message) {
+        history.removeAll();
+        history.add(new JLabel(message));
+        history.revalidate();
+        history.repaint();
+    }
+
     /**
      * Uses the view model to manufacture the repository view
      * @param model the view model
      */
     private void constructView() {
-        if(model.getState() == null)
+        if(model.getState() == null) {
+            showMessage("No commits to display.");
             return;
+        }
         //find maximum width, all panels will be padded by this value to ensure a consistent display
         int maxWidth = 0;
         for (CommitInfo[] infoRow : model.getState().panels) {
@@ -64,10 +95,13 @@ public class RepoView extends JFrame implements RepoViewModelListener, Appendabl
                 maxWidth = Math.max(maxWidth, commitInfo.author.length());
                 maxWidth = Math.max(maxWidth, commitInfo.message.length());
                 if (commitInfo.date != null)
-                    maxWidth = Math.max(maxWidth, commitInfo.date.toString().length());
+                    maxWidth = Math.max(maxWidth, dates.format(commitInfo.date).length());
             }
         }
-        setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
+        if (maxWidth == 0) {
+            showMessage("No commits to display.");
+            return;
+        }
         rows = new JPanel[model.getState().panels.length];
         for(int y = 0; y < rows.length; y++) { //begin creation of the frames to be viewed
             JPanel rowPanel = new JPanel();
@@ -80,21 +114,21 @@ public class RepoView extends JFrame implements RepoViewModelListener, Appendabl
                 String fMessage = rightPad(info.message, ' ', maxWidth);
                 String fDate = rightPad("", ' ', maxWidth);
                 if(info.date != null)
-                    fDate = rightPad(info.date.toString(), ' ', maxWidth);
+                    fDate = rightPad(dates.format(info.date), ' ', maxWidth);
                 rowPanel.add(new CommitTreeNodePanel(fAuthor, fMessage, fDate));
             }
-            add(rowPanel);
+            history.add(rowPanel);
         }
-        for (Component component : appendedPanels) //Reapply appended panels
-            add(component);
     }
     /**
      * Runs upon an update to the listened to view model
      */
     @Override 
     public void stateChanged() {
-        this.removeAll();
+        history.removeAll();
         constructView();
+        history.revalidate();
+        history.repaint();
     }
     /**
      * Appends characters to the right of a string until its length is equivalent to the given value
