@@ -21,6 +21,8 @@ import interface_adapter.repo_viewer.RepoViewModelListener;
  * The constructed view of the entire repository
 */
 public class RepoView extends JPanel implements RepoViewModelListener, AppendableView {
+    private static final int MAX_MESSAGE_COLUMNS = 60;
+
     private RepoViewModel model;
     private JPanel[] rows;
     private final CommitConnectionsPanel history = new CommitConnectionsPanel();
@@ -106,12 +108,13 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
             CommitInfo[] rowData = model.getState().panels[y];
             for(int x = 0; x < rowData.length; x++) {
                 CommitInfo info = rowData[x];
-                String fAuthor = rightPad(info.author, ' ', maxWidth[x]);
-                String fMessage = rightPad(info.message, ' ', maxWidth[x]);
-                String fDate = rightPad("", ' ', maxWidth[x]);
+                final int paddedWidth = maxWidth[x] + 1;
+                String fAuthor = rightPad(info.author, ' ', paddedWidth);
+                String fDate = rightPad("", ' ', paddedWidth);
                 if(info.date != null)
-                    fDate = rightPad(dates.format(info.date), ' ', maxWidth[x]);
-                rowPanel.add(new CommitTreeNodePanel(fAuthor, fMessage, fDate));
+                    fDate = rightPad(dates.format(info.date), ' ', paddedWidth);
+                final int messageColumns = Math.max(1, Math.min(maxWidth[x], MAX_MESSAGE_COLUMNS));
+                rowPanel.add(new CommitTreeNodePanel(fAuthor, info.message, fDate, messageColumns));
             }
             history.addCommitRow(rowPanel, rowData);
         }
@@ -122,17 +125,16 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
      * @return An int[] containing maximum widths per column
      */
     private int[] findMaxWidthPerColumn() {
-        int columnNum = model.getState().panels[0].length;
         int rowNum = model.getState().panels.length;
+        int columnNum = rowNum == 0 ? 0 : model.getState().panels[0].length;
         int[] maxWidth = new int[columnNum];
         for(int x = 0; x < columnNum; x++) //select column, x value
             for(int y = 0; y < rowNum; y++) { //select row, y value 
                 CommitInfo info = model.getState().panels[y][x];
                 maxWidth[x] = Math.max(maxWidth[x], info.author.length());
-                maxWidth[x] = Math.max(maxWidth[x], info.message.length());
+                maxWidth[x] = Math.max(maxWidth[x], Math.min(info.message.length(), MAX_MESSAGE_COLUMNS));
                 if (info.date != null)
                     maxWidth[x] = Math.max(maxWidth[x], dates.format(info.date).length());
-                maxWidth[x]++; //ensures columns do not touch
             }
         return maxWidth;
     }
