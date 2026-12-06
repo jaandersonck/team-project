@@ -25,7 +25,7 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
 
     private RepoViewModel model;
     private JPanel[] rows;
-    private final JPanel history = new JPanel();
+    private final CommitConnectionsPanel history = new CommitConnectionsPanel();
     private final DateFormat dates = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
     private RepoViewController controller;
 
@@ -86,7 +86,7 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
      * @param model the view model
      */
     private void constructView() {
-        if(model.getState() == null) {
+        if(model.getState() == null || model.getState().panels.length == 0) {
             showMessage("No commits to display.");
             return;
         }
@@ -116,7 +116,7 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
                 final int messageColumns = Math.max(1, Math.min(maxWidth[x], MAX_MESSAGE_COLUMNS));
                 rowPanel.add(new CommitTreeNodePanel(fAuthor, info.message, fDate, messageColumns));
             }
-            history.add(rowPanel);
+            history.addCommitRow(rowPanel, rowData);
         }
     }
     /**

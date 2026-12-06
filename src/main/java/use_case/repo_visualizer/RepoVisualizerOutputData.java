@@ -1,5 +1,6 @@
 package use_case.repo_visualizer;
 
+import entity.Commit;
 import entity.CommitTree;
 
 /**
@@ -14,8 +15,11 @@ public class RepoVisualizerOutputData {
                 CommitTree dat = data.graph[y][x];
                 if (dat == null)
                     panels[y][x] = RepoVisualizerOutputDatum.nullDatum();
-                else
-                    panels[y][x] = new RepoVisualizerOutputDatum(dat.getCommit().author, dat.getCommit().message, dat.getCommit().date);
+                else {
+                    final Commit commit = dat.getCommit();
+                    panels[y][x] = new RepoVisualizerOutputDatum(
+                            commit.author, commit.message, commit.date, commit.sha, commit.parentShas);
+                }
             }
         }
     }
