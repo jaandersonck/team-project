@@ -44,7 +44,7 @@ import use_case.pull_requests.PullRequestDataAccessInterface;
 /**
  * Data access object for interacting with the real GitHub API
  */
-public class GitHubDataAccessObject implements 
+public class GitHubDataAccessObject implements
         LoginUserDataAccessInterface,
         RestoreSessionGithubDataAccessInterface,
         PullRequestDataAccessInterface,
@@ -57,7 +57,7 @@ public class GitHubDataAccessObject implements
 
     private final GitHubHTTPClient httpClient;
     private final UserFactory userFactory;
-    
+
     private User currentUser;
     private Repository repository;
 
@@ -137,7 +137,7 @@ public class GitHubDataAccessObject implements
         currentUser = user;
     }
 
-    @Override 
+    @Override
     public CommitTree getViewingTree() {
         return repository == null ? null : repository.getViewingTree();
     }

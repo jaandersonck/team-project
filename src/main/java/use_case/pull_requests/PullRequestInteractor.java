@@ -42,7 +42,8 @@ public class PullRequestInteractor implements PullRequestInputBoundary {
         final String repoName = inputData.getRepoName();
 
         try {
-            final List<PullRequest> pullRequests = new ArrayList<>(dataAccessObject.getOpenPullRequests(owner, repoName));
+            final List<PullRequest> pullRequests =
+                    new ArrayList<>(dataAccessObject.getOpenPullRequests(owner, repoName));
 
             // Sort pull requests from oldest to newest
             pullRequests.sort(

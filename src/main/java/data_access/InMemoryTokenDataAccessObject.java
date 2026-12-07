@@ -36,7 +36,7 @@ public class InMemoryTokenDataAccessObject implements LoginTokenDataAccessInterf
     }
 
     @Override
-    public void clear(){
+    public void clear() {
         this.token = "";
     }
 
@@ -44,5 +44,7 @@ public class InMemoryTokenDataAccessObject implements LoginTokenDataAccessInterf
      * Returns the currently stored token.
      * @return the stored token, or an empty string if none has been saved
      */
-    public String getToken() { return token; }
+    public String getToken() {
+        return token;
+    }
 }

@@ -14,7 +14,7 @@ public class SelectRepositoryController {
      * creates the select repository controller
      * @param selectRepositoryInteractor object used to trigger the execute method
      */
-    public SelectRepositoryController(SelectRepositoryInputBoundary selectRepositoryInteractor){
+    public SelectRepositoryController(SelectRepositoryInputBoundary selectRepositoryInteractor) {
 
         this.selectRepositoryInteractor = selectRepositoryInteractor;
 
@@ -25,12 +25,13 @@ public class SelectRepositoryController {
      * @param repositoryURL is the URL of the repository after github.com
      */
 
-    public void execute(String repositoryURL){
+    public void execute(String repositoryURL) {
         String [] parts = repositoryURL.split("/");
         String ownerUsername = parts[0];
         String repoName = parts[1];
 
-        final SelectRepositoryInputData selectRepositoryInputData = new SelectRepositoryInputData(ownerUsername, repoName);
+        final SelectRepositoryInputData selectRepositoryInputData =
+                new SelectRepositoryInputData(ownerUsername, repoName);
         selectRepositoryInteractor.execute(selectRepositoryInputData);
     }
 

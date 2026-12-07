@@ -30,5 +30,7 @@ public class LoginInputData {
      * Returns whether the user chose to stay logged in.
      * @return true if the token should be saved; false otherwise
      */
-    public boolean isStayLoggedIn() { return stayLoggedIn; }
+    public boolean isStayLoggedIn() {
+        return stayLoggedIn;
+    }
 }

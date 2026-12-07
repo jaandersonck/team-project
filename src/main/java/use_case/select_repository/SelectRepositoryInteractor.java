@@ -17,12 +17,12 @@ public class SelectRepositoryInteractor implements SelectRepositoryInputBoundary
      * @param selectRepositoryPresenter the presenter told whether the repository is set or not
      */
     public SelectRepositoryInteractor(SelectRepositoryDataAccessInterface repositoryDataAccessObject,
-                                      SelectRepositoryOutputBoundary selectRepositoryPresenter ){
+                                      SelectRepositoryOutputBoundary selectRepositoryPresenter ) {
 
         this.repositoryDataAccessObject = repositoryDataAccessObject;
         this.selectRepositoryPresenter = selectRepositoryPresenter;
 
-    };
+    }
 
     /**
      * executes the select repo use case.
@@ -31,12 +31,12 @@ public class SelectRepositoryInteractor implements SelectRepositoryInputBoundary
      * @param selectRepositoryInputData input data passed from the controller
      */
     @Override
-    public void execute(SelectRepositoryInputData selectRepositoryInputData){
+    public void execute(SelectRepositoryInputData selectRepositoryInputData) {
 
         final String ownerUsername = selectRepositoryInputData.getOwner();
         final String repoName = selectRepositoryInputData.getRepoName();
 
-        try{
+        try {
             // get the repository that the user selected
             final Repository repository = repositoryDataAccessObject.getRepository(ownerUsername, repoName);
             // if the DAO returns null send a message
@@ -54,7 +54,7 @@ public class SelectRepositoryInteractor implements SelectRepositoryInputBoundary
 
         }
         // if the DAO crashes, then send a message
-        catch (DataAccessException exception){
+        catch (DataAccessException exception) {
             selectRepositoryPresenter.prepareFailView(
                     "Could not select repository " + ownerUsername + "/" + repoName + ": " +
                             exception.getMessage());

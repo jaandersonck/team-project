@@ -1,6 +1,5 @@
 package entity;
 
-import java.sql.Array;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -42,7 +41,9 @@ public class CommitTreeFactory {
     public CommitTree generateCommitTree(String branchName, Collection<Commit> commits) {
         LinkedHashMap<String, String> headShaByBranch = new LinkedHashMap<>();
 
-        if(commits.isEmpty()) { return CommitTree.createFakeRoot(); }
+        if (commits.isEmpty()) {
+            return CommitTree.createFakeRoot();
+        }
 
         // findHeadSha(commits) guaranteed to be not null since commits nonempty
         headShaByBranch.put(branchName, findHeadSha(commits));
@@ -61,12 +62,16 @@ public class CommitTreeFactory {
     public CommitTree generateCommitTree(LinkedHashMap<String, Collection<Commit>> commitsByBranchName) {
         LinkedHashMap<String, String> headShaByBranch = new LinkedHashMap<>();
 
-        if(commitsByBranchName.isEmpty()) { return CommitTree.createFakeRoot(); }
+        if (commitsByBranchName.isEmpty()) {
+            return CommitTree.createFakeRoot();
+        }
 
         for (String branchName : commitsByBranchName.keySet()) {
             Collection<Commit> branchCommits = commitsByBranchName.get(branchName);
 
-            if(branchCommits.isEmpty()) { continue; }
+            if (branchCommits.isEmpty()) {
+                continue;
+            }
 
             // findHeadSha(branchCommits) is guaranteed to be not null, since branchCommits nonempty
             headShaByBranch.put(branchName, findHeadSha(branchCommits));
@@ -75,7 +80,7 @@ public class CommitTreeFactory {
         Collection<Commit> flatCommits = new ArrayList<>();
 
         // duplicates are fine, as they'll be ignored by the next method
-        for(Collection<Commit> branchCommits : commitsByBranchName.values()) {
+        for (Collection<Commit> branchCommits : commitsByBranchName.values()) {
             flatCommits.addAll(branchCommits);
         }
 
@@ -200,7 +205,9 @@ public class CommitTreeFactory {
                                    Map<String, Commit> bySha, List<Commit> roots) {
         for (String headSha : headShaByBranch.values()) {
             Commit commit = bySha.get(headSha);
-            if (commit == null) { continue; }
+            if (commit == null) {
+                continue;
+            }
 
             while (bySha.containsKey(firstParentSha(commit))) {
                 commit = bySha.get(firstParentSha(commit));
@@ -228,7 +235,9 @@ public class CommitTreeFactory {
         while (!toVisit.isEmpty()) {
             CommitTree node = toVisit.pop();
             List<Commit> children = childrenBySha.get(node.getCommit().sha);
-            if(children == null) { continue; }
+            if (children == null) {
+                continue;
+            }
 
             for (Commit child : children) {
                 CommitTree childNode = new CommitTree(branchNameBySha.get(child.sha), child);

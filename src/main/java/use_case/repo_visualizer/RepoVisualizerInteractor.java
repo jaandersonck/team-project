@@ -17,8 +17,7 @@ public class RepoVisualizerInteractor implements RepoVisualizerInputBoundary {
     }
     /**
      * Produces a graph by which may be turned into a GUI panel by a presenter
-     * @param data The data given to run the interactor using
-     * @see use_case.repo_visualizer.RepoVisualizerInputBoundary#execute(use_case.repo_visualizer.RepoVisualizerDataAccessInterface)
+     * @see RepoVisualizerInputBoundary#execute()
      */
     @Override
     public void execute() {
@@ -33,14 +32,15 @@ public class RepoVisualizerInteractor implements RepoVisualizerInputBoundary {
         presenter.prepareView(out);
     }
     //branchY, the
-    private void executeHelper(int xPos, int yPos, CommitTree viewingTree, RepoVisualizerIntermediaryOutputData outputData) {
+    private void executeHelper(
+            int xPos, int yPos, CommitTree viewingTree, RepoVisualizerIntermediaryOutputData outputData) {
         int offset = xPos + 1; // Reserve each side branch its own columns.
-        while(viewingTree != null) {
+        while (viewingTree != null) {
             if (!viewingTree.isFakeRoot()) {
                 outputData.graph[yPos][xPos] = viewingTree;
             }
             List<CommitTree> branches = viewingTree.getBranches();
-            for(int i = 0; i < branches.size(); i++) {
+            for (int i = 0; i < branches.size(); i++) {
                 executeHelper(offset, yPos + 1, branches.get(i), outputData);
                 offset += branches.get(i).findWidth();
             }

@@ -12,7 +12,9 @@ public class LoginState {
      * Returns the token entered in the login view.
      * @return the token
      */
-    public String getToken() { return token; }
+    public String getToken() {
+        return token;
+    }
 
     /**
      * Returns the error message from the last failed login attempt.
@@ -34,7 +36,9 @@ public class LoginState {
      * Sets the token entered in the login view.
      * @param token the token
      */
-    public void setToken(String token) { this.token = token; }
+    public void setToken(String token) {
+        this.token = token;
+    }
 
     /**
      * Sets the error message to show for a failed login attempt.

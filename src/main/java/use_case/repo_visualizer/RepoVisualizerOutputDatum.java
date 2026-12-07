@@ -7,7 +7,7 @@ import java.util.List;
  * Carries commit info to the presenter
  */
 public class RepoVisualizerOutputDatum {
-    public final String author; 
+    public final String author;
     public final String message;
     public final Date date;
     public final String sha;

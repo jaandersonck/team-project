@@ -8,7 +8,7 @@ import use_case.select_repository.SelectRepositoryOutputData;
  * Presenter will change the output data to visualizable information and pass it into the view model
  */
 
-public class SelectRepositoryPresenter implements SelectRepositoryOutputBoundary{
+public class SelectRepositoryPresenter implements SelectRepositoryOutputBoundary {
 
     private final SelectRepositoryViewModel selectRepositoryViewModel;
     private final RepositorySelectedViewModel repositorySelectedViewModel;
@@ -16,7 +16,7 @@ public class SelectRepositoryPresenter implements SelectRepositoryOutputBoundary
 
     public SelectRepositoryPresenter(SelectRepositoryViewModel selectRepositoryViewModel,
                                      RepositorySelectedViewModel repositorySelectedViewModel,
-                                     ViewManagerModel viewManagerModel){
+                                     ViewManagerModel viewManagerModel) {
 
         this.selectRepositoryViewModel = selectRepositoryViewModel;
         this.repositorySelectedViewModel = repositorySelectedViewModel;
@@ -28,7 +28,7 @@ public class SelectRepositoryPresenter implements SelectRepositoryOutputBoundary
      * @param response the Output Data Object that is passed from the interactor
      */
     @Override
-    public void prepareSuccessView(SelectRepositoryOutputData response){
+    public void prepareSuccessView(SelectRepositoryOutputData response) {
 
         repositorySelectedViewModel.getState().setRepository(response.getOwner() + "/" + response.getRepoName());
         repositorySelectedViewModel.notifyStateChanged();
@@ -49,7 +49,7 @@ public class SelectRepositoryPresenter implements SelectRepositoryOutputBoundary
      * @param error the error message
      */
     @Override
-    public void prepareFailView(String error){
+    public void prepareFailView(String error) {
 
         final SelectRepositoryState selectRepositoryState = selectRepositoryViewModel.getState();
         selectRepositoryState.setRepositoryError(error);

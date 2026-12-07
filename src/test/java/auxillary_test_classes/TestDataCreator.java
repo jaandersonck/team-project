@@ -9,7 +9,7 @@ import entity.CommitTree;
  */
 public class TestDataCreator {
     public static CommitTree genTreeNode(String branchName, String commitSHA) {
-        //author and message are the commitSHA to provide redundancy should data be lost from transformation into later forms
+        // Use the commit SHA for author and message to preserve it through later transformations.
         return new CommitTree(branchName, new Commit(commitSHA, new ArrayList<String>(), commitSHA, commitSHA, null));
     }
 

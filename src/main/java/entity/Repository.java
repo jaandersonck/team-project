@@ -1,6 +1,5 @@
 package entity;
 
-import java.util.ArrayList;
 import java.util.Collection;
 
 /**
@@ -31,9 +30,13 @@ public class Repository {
         this.name = name;
         this.owner = owner;
     }
-    public String getName(){ return name; }
+    public String getName() {
+        return name;
+    }
 
-    public String getOwner(){ return owner; }
+    public String getOwner() {
+        return owner;
+    }
 
     /**
      * Returns the repository's full commit tree, as fetched.
@@ -49,7 +52,7 @@ public class Repository {
      */
     public void setGitTreePure(CommitTree gitTreePure) {
         this.gitTreePure = gitTreePure;
-        if(gitTreePure == null) {
+        if (gitTreePure == null) {
             viewingTree = null;
         } else {
             viewingTree = gitTreePure.genericClone();

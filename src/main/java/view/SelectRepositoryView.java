@@ -1,10 +1,8 @@
 package view;
 
-import interface_adapter.login.LoginState;
 import interface_adapter.logout.LogoutController;
 import interface_adapter.search_repository.SearchRepositoryController;
 import interface_adapter.select_repository.SelectRepositoryController;
-import interface_adapter.select_repository.SelectRepositoryState;
 import interface_adapter.select_repository.SelectRepositoryViewModel;
 
 import interface_adapter.select_repository.SelectRepositoryViewModelListener;
@@ -93,7 +91,7 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
         if (ev.getSource() == searchButton) {
             final String searchTerm = searchField.getText();
             searchRepositoryController.execute(searchTerm);
-        } else if (ev.getSource() == logoutButton && logoutController != null){
+        } else if (ev.getSource() == logoutButton && logoutController != null) {
             logoutController.execute();
         }
     }
@@ -103,9 +101,9 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
      * of the repository error field
      */
     @Override
-    public void stateChanged(){
+    public void stateChanged() {
         final String username = selectRepositoryViewModel.getState().getUsername();
-        if (username != null && !username.isBlank()){
+        if (username != null && !username.isBlank()) {
             title.setText("Select Repository - " + username);
         }
         buildRepositoryButtons();
@@ -119,22 +117,22 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
     /**
      * the method that creates the buttons and assigns the name of the repositories to each one of them
      */
-    public void buildRepositoryButtons(){
+    public void buildRepositoryButtons() {
         // refresh the list panel and the buttons so the old ones do not remain
         repositoryListPanel.removeAll();
         buttons.clear();
 
         // assigns the names to the buttons
         List<String> repositories = selectRepositoryViewModel.getState().getRepositories();
-        for (String repoURL : repositories){
+        for (String repoURL : repositories) {
             final JButton button = new JButton(repoURL);
             button.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         // makes each button an action listener that calls the execute method whenever its clicked
             button.addActionListener(
-                    new ActionListener(){
-                        public void actionPerformed(ActionEvent evt){
-                            if (evt.getSource().equals(button) && selectRepositoryController != null){
+                    new ActionListener() {
+                        public void actionPerformed(ActionEvent evt) {
+                            if (evt.getSource().equals(button) && selectRepositoryController != null) {
                                 selectRepositoryController.execute(repoURL);
                             }
                         }
@@ -148,7 +146,7 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
      * sets the controller
      * @param controller controller of the Select repo
      */
-    public void setSelectRepositoryController(SelectRepositoryController controller){
+    public void setSelectRepositoryController(SelectRepositoryController controller) {
             this.selectRepositoryController = controller;
     }
 
@@ -164,7 +162,7 @@ public class SelectRepositoryView extends JPanel implements ActionListener, Sele
      * sets the controller
      * @param controller controller of the logout
      */
-    public void setLogoutController(LogoutController controller){
+    public void setLogoutController(LogoutController controller) {
         this.logoutController = controller;
     }
 }

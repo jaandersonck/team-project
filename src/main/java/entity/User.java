@@ -20,7 +20,7 @@ public class User {
         this.name = name;
         this.email = email;
     }
-    
+
     /**
      * Returns the user's GitHub username.
      * @return the username

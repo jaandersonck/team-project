@@ -138,18 +138,21 @@ public class CommitTree implements GenericCloneable<CommitTree> {
         return copy;
     }
     /**
-     * Finds all branches for the repo represented 
+     * Finds all branches for the repo represented
      * <br>#of branches = repo width
      * @return the set containing all branches
     */
     public HashSet<String> findAllBranches() {
         HashSet<String> strs = new HashSet<String>();
         strs.add(branchName);
-        if(branches != null)
-            for(CommitTree tree : branches)
+        if (branches != null) {
+            for (CommitTree tree : branches) {
                 strs.addAll(tree.findAllBranches());
-        if(nextCommit != null)
+            }
+        }
+        if (nextCommit != null) {
             strs.addAll(nextCommit.findAllBranches());
+        }
         return strs;
     }
     /**
@@ -178,41 +181,48 @@ public class CommitTree implements GenericCloneable<CommitTree> {
         }
         return width;
     }
-    
+
     /**
      * Finds and returns the CommitTree node whose commit matches the given
      * @param commit the commit to match
      * @return CommitTree node with the given commit
     */
     public CommitTree findNodeByCommit(Commit commit) {
-        if(commit.equals(node))
+        if (commit.equals(node)) {
             return this;
+        }
         for (CommitTree commitTree : branches) {
             CommitTree tree = commitTree.findNodeByCommit(commit);
-            if (tree != null)
+            if (tree != null) {
                 return tree;
+            }
         }
-        if (nextCommit != null) 
+        if (nextCommit != null) {
             return nextCommit.findNodeByCommit(commit);
+        }
         return null;
     }
-    
+
     /**
      * Finds and returns the CommitTree node whose sha matches the given sha
      * @param commit the sha to match
      * @return CommitTree node with the given sha
     */
     public CommitTree findNodeByCommit(String commit) {
-        if(node != null)
-            if(node.sha.equals(commit))
+        if (node != null) {
+            if (node.sha.equals(commit)) {
                 return this;
+            }
+        }
         for (CommitTree commitTree : branches) {
             CommitTree tree = commitTree.findNodeByCommit(commit);
-            if (tree != null)
+            if (tree != null) {
                 return tree;
+            }
         }
-        if (nextCommit != null) 
+        if (nextCommit != null) {
             return nextCommit.findNodeByCommit(commit);
+        }
         return null;
     }
 }
