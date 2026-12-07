@@ -4,7 +4,7 @@ import entity.Repository;
 import use_case.DataAccessException;
 
 /**
- * Set the repository that the user has selected: checks the repository, makes it, and makes the repository current
+ * Set the repository that the user has selected: checks the repository, makes it, and makes the repository current.
  */
 public class SelectRepositoryInteractor implements SelectRepositoryInputBoundary {
 
@@ -12,7 +12,7 @@ public class SelectRepositoryInteractor implements SelectRepositoryInputBoundary
     private final SelectRepositoryOutputBoundary selectRepositoryPresenter;
 
     /**
-     * creates the select repository interactor
+     * creates the select repository interactor.
      * @param repositoryDataAccessObject looks up repository by owner username and repository name
      * @param selectRepositoryPresenter the presenter told whether the repository is set or not
      */
