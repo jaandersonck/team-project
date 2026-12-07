@@ -55,7 +55,8 @@ public class AppBuilder {
     final ViewManagerModel viewManagerModel = new ViewManagerModel();
     ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
 
-    final GitHubDataAccessObject gitHubDataAccessObject = new GitHubDataAccessObject(new GitHubHTTPClient(), userFactory);
+    final GitHubDataAccessObject gitHubDataAccessObject =
+            new GitHubDataAccessObject(new GitHubHTTPClient(), userFactory);
     final JavaPrefsTokenDataAccessObject tokenDataAccessObject = new JavaPrefsTokenDataAccessObject(
             Preferences.userRoot().node("JavaPrefsTokenDataAccessObjectTest")
     );
@@ -132,7 +133,8 @@ public class AppBuilder {
         final SelectRepositoryInputBoundary selectRepositoryInputBoundary = new SelectRepositoryInteractor(
                 gitHubDataAccessObject, selectRepositoryOutputBoundary);
 
-        SelectRepositoryController selectRepositoryController = new SelectRepositoryController(selectRepositoryInputBoundary);
+        SelectRepositoryController selectRepositoryController =
+                new SelectRepositoryController(selectRepositoryInputBoundary);
 
         selectRepositoryView.setSelectRepositoryController(selectRepositoryController);
         return this;
@@ -143,17 +145,19 @@ public class AppBuilder {
      * @return this builder
      */
     public AppBuilder addSearchRepositoryUseCase() {
-        final SearchRepositoryOutputBoundary searchRepositoryOutputBoundary = new SearchRepositoryPresenter(selectRepositoryViewModel);
+        final SearchRepositoryOutputBoundary searchRepositoryOutputBoundary =
+                new SearchRepositoryPresenter(selectRepositoryViewModel);
         final SearchRepositoryInputBoundary searchRepositoryInputBoundary = new SearchRepositoryInteractor(
                 gitHubDataAccessObject, searchRepositoryOutputBoundary);
 
-        SearchRepositoryController searchRepositoryController = new SearchRepositoryController(searchRepositoryInputBoundary);
+        SearchRepositoryController searchRepositoryController =
+                new SearchRepositoryController(searchRepositoryInputBoundary);
 
         selectRepositoryView.setSearchRepositoryController(searchRepositoryController);
         return this;
     }
     /**
-     * Wires up the Repository View (repo view) use case 
+     * Wires up the Repository View (repo view) use case
      * @return this builder
      */
     public AppBuilder addRepositoryViewUseCase() {

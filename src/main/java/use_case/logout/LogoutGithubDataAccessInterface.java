@@ -1,6 +1,5 @@
 package use_case.logout;
 
-import entity.Repository;
 import entity.User;
 
 /**

@@ -14,7 +14,7 @@ public class RestoreSessionController {
      * creates the restore session controller
      * @param restoreSessionInteractor used to call the execute method in the input boundary
      */
-    public RestoreSessionController(RestoreSessionInputBoundary restoreSessionInteractor){
+    public RestoreSessionController(RestoreSessionInputBoundary restoreSessionInteractor) {
 
         this.restoreSessionInteractor = restoreSessionInteractor;
     }
@@ -22,7 +22,7 @@ public class RestoreSessionController {
     /**
      * call the execute method in the input boundary
      */
-    public void execute(){
+    public void execute() {
 
         restoreSessionInteractor.execute();
     }

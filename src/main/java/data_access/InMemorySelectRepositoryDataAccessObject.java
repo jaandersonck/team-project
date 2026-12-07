@@ -5,7 +5,6 @@ import java.util.Map;
 
 import use_case.DataAccessException;
 import entity.Repository;
-import entity.User;
 import use_case.logout.LogoutRepositoryDataAccessInterface;
 import use_case.select_repository.SelectRepositoryDataAccessInterface;
 
@@ -25,7 +24,7 @@ public class InMemorySelectRepositoryDataAccessObject implements SelectRepositor
      * creates the Repository DAO
      * @param repositoryByURL Map that maps the string of url to the repository object
      */
-    public InMemorySelectRepositoryDataAccessObject(Map<String, Repository> repositoryByURL){
+    public InMemorySelectRepositoryDataAccessObject(Map<String, Repository> repositoryByURL) {
 
         this.repositoryByURL = new HashMap<>(repositoryByURL);
         this.currentRepository = null;
@@ -42,7 +41,7 @@ public class InMemorySelectRepositoryDataAccessObject implements SelectRepositor
      */
     @Override
     public Repository getRepository( String ownerUsername, String repoName) throws DataAccessException {
-        if (shouldFail){
+        if (shouldFail) {
             throw new DataAccessException("Simulated Github API failure");
         }
         final String url = ownerUsername + "/" + repoName;
@@ -54,15 +53,15 @@ public class InMemorySelectRepositoryDataAccessObject implements SelectRepositor
      * @param repository is the repository
      */
     @Override
-    public void setCurrentRepository(Repository repository){
+    public void setCurrentRepository(Repository repository) {
         this.currentRepository = repository;
     }
 
-    public Repository getCurrentRepository(){
+    public Repository getCurrentRepository() {
         return currentRepository;
     }
 
-    public void setShouldFail(boolean shouldFail){
+    public void setShouldFail(boolean shouldFail) {
         this.shouldFail = shouldFail;
     }
 

@@ -11,7 +11,7 @@ public class SelectRepositoryInputData {
     private final String ownerUsername;
     private final String repoName;
 
-    public SelectRepositoryInputData( String ownerUsername, String repoName){
+    public SelectRepositoryInputData( String ownerUsername, String repoName) {
 
         this.ownerUsername = ownerUsername;
         this.repoName = repoName;
@@ -21,11 +21,15 @@ public class SelectRepositoryInputData {
     /**
      * @return the repository name
      */
-    public String getRepoName(){ return repoName; }
+    public String getRepoName() {
+        return repoName;
+    }
 
     /**
      * @return the owner username
      */
-    public String getOwner(){ return ownerUsername; }
+    public String getOwner() {
+        return ownerUsername;
+    }
 
 }

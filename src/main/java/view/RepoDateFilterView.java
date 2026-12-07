@@ -33,7 +33,7 @@ public class RepoDateFilterView extends JPanel {
         formerField.setMaximumSize(formerField.getPreferredSize());
         latterField.setMaximumSize(latterField.getPreferredSize());
         formerField.addActionListener(new ActionListener() {
-            @Override 
+            @Override
             public void actionPerformed(ActionEvent event) {
                 String textField = formerField.getText();
                 if (!textField.equals(formerDate) || !latterField.getText().equals(latterDate)) {
@@ -44,7 +44,7 @@ public class RepoDateFilterView extends JPanel {
             }
         });
         latterField.addActionListener(new ActionListener() {
-            @Override 
+            @Override
             public void actionPerformed(ActionEvent event) {
                 String textField = latterField.getText();
                 if (!textField.equals(latterDate) || !formerField.getText().equals(formerDate)) {

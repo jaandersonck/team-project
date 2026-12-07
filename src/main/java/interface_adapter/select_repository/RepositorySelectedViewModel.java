@@ -13,14 +13,20 @@ public class RepositorySelectedViewModel {
 
     private RepositorySelectedState state = new RepositorySelectedState();
 
-    public RepositorySelectedState getState(){ return this.state; }
+    public RepositorySelectedState getState() {
+        return this.state;
+    }
 
-    public void setState(RepositorySelectedState state){ this.state = state; }
+    public void setState(RepositorySelectedState state) {
+        this.state = state;
+    }
 
-    public void addListener(RepositorySelectedViewModelListener listener){ listeners.add(listener); }
+    public void addListener(RepositorySelectedViewModelListener listener) {
+        listeners.add(listener);
+    }
 
-    public void notifyStateChanged(){
-        for (RepositorySelectedViewModelListener listener : listeners){
+    public void notifyStateChanged() {
+        for (RepositorySelectedViewModelListener listener : listeners) {
             listener.stateChanged();
         }
     }

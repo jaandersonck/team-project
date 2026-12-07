@@ -12,14 +12,14 @@ public class LogoutController {
      * creates the logout controller
      * @param logoutInteractor used to call the execute method in the input boundary
      */
-    public LogoutController(LogoutInputBoundary logoutInteractor){
+    public LogoutController(LogoutInputBoundary logoutInteractor) {
         this.logoutInteractor = logoutInteractor;
     }
 
     /**
      * calls the execute method in the input boundary
      */
-    public void execute(){
+    public void execute() {
         logoutInteractor.execute();
     }
 }

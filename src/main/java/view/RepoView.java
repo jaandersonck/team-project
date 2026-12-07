@@ -43,8 +43,9 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
         addComponentListener(new ComponentAdapter() {
             @Override
             public void componentShown(ComponentEvent e) {
-                if(controller != null)
+                if (controller != null) {
                     controller.execute();
+                }
             }
         });
         constructView();
@@ -56,7 +57,7 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
     public void setController(RepoViewController controller) {
         this.controller = controller;
     }
-    @Override 
+    @Override
     /**
      * Appends panel, ensures appended panels are kept between view model updates
      */
@@ -87,7 +88,7 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
      * @param model the view model
      */
     private void constructView() {
-        if(model.getState() == null || model.getState().panels.length == 0) {
+        if (model.getState() == null || model.getState().panels.length == 0) {
             showMessage("No commits to display.");
             return;
         }
@@ -95,25 +96,27 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
         int[] maxWidth = findMaxWidthPerColumn();
         //Ensure at least one column has a width greater than 0
         int widthCheck = 0;
-        for (int width : maxWidth) 
+        for (int width : maxWidth) {
             widthCheck = Math.max(widthCheck, width);
+        }
         if (widthCheck == 0) {
             showMessage("No commits to display.");
             return;
         }
         rows = new JPanel[model.getState().panels.length];
-        for(int y = 0; y < rows.length; y++) { //begin creation of the frames to be viewed
+        for (int y = 0; y < rows.length; y++) { //begin creation of the frames to be viewed
             JPanel rowPanel = new JPanel();
             rowPanel.setLayout(new BoxLayout(rowPanel, BoxLayout.X_AXIS));
             rows[y] = rowPanel;
             CommitInfo[] rowData = model.getState().panels[y];
-            for(int x = 0; x < rowData.length; x++) {
+            for (int x = 0; x < rowData.length; x++) {
                 CommitInfo info = rowData[x];
                 final int paddedWidth = maxWidth[x] + 1;
                 String fAuthor = rightPad(info.author, ' ', paddedWidth);
                 String fDate = rightPad("", ' ', paddedWidth);
-                if(info.date != null)
+                if (info.date != null) {
                     fDate = rightPad(dates.format(info.date), ' ', paddedWidth);
+                }
                 final int messageColumns = Math.max(1, Math.min(maxWidth[x], MAX_MESSAGE_COLUMNS));
                 rowPanel.add(new CommitTreeNodePanel(
                         fAuthor, info.message, fDate, messageColumns, scroll.getCommitFontSize()));
@@ -131,20 +134,22 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
         int rowNum = model.getState().panels.length;
         int columnNum = rowNum == 0 ? 0 : model.getState().panels[0].length;
         int[] maxWidth = new int[columnNum];
-        for(int x = 0; x < columnNum; x++) //select column, x value
-            for(int y = 0; y < rowNum; y++) { //select row, y value 
+        for (int x = 0; x < columnNum; x++) { //select column, x value
+            for (int y = 0; y < rowNum; y++) { //select row, y value
                 CommitInfo info = model.getState().panels[y][x];
                 maxWidth[x] = Math.max(maxWidth[x], info.author.length());
                 maxWidth[x] = Math.max(maxWidth[x], Math.min(info.message.length(), MAX_MESSAGE_COLUMNS));
-                if (info.date != null)
+                if (info.date != null) {
                     maxWidth[x] = Math.max(maxWidth[x], dates.format(info.date).length());
+                }
             }
+        }
         return maxWidth;
     }
     /**
      * Runs upon an update to the listened to view model
      */
-    @Override 
+    @Override
     public void stateChanged() {
         history.removeAll();
         constructView();
@@ -160,8 +165,9 @@ public class RepoView extends JPanel implements RepoViewModelListener, Appendabl
      */
     private static String rightPad(String str, char padder, int length) {
         StringBuilder builder = new StringBuilder(str);
-        for (int i = 0; i < length - str.length(); i++) 
+        for (int i = 0; i < length - str.length(); i++) {
             builder.append(padder);
+        }
         return builder.toString();
     }
 }

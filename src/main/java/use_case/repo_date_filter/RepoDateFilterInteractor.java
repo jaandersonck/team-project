@@ -40,21 +40,27 @@ public class RepoDateFilterInteractor implements RepoDateFilterInputBoundary {
         presenter.prepareView(out);
     }
     //largely pulled from the repo visualizer interactor
-    private void executeHelper(int xPos, int yPos, CommitTree viewingTree, RepoVisualizerIntermediaryOutputData outputData) {
+    private void executeHelper(
+            int xPos, int yPos, CommitTree viewingTree, RepoVisualizerIntermediaryOutputData outputData) {
         int offset = xPos + 1; // Reserve each side branch its own columns.
-        while(viewingTree != null) {
+        while (viewingTree != null) {
             Date commitDate = viewingTree.isFakeRoot() ? null : viewingTree.getCommit().date;
             boolean inDateRange = true;
-            if(formerDate != null)
-                if(commitDate == null || formerDate.after(commitDate)) //if the minimum date is larger than the commit's date
+            if (formerDate != null) {
+                if (commitDate == null || formerDate.after(commitDate)) {
                     inDateRange = false;
-            if(latterDate != null)
-                if(commitDate == null || !commitDate.before(latterDate))
+                }
+            }
+            if (latterDate != null) {
+                if (commitDate == null || !commitDate.before(latterDate)) {
                     inDateRange = false;
-            if(inDateRange && !viewingTree.isFakeRoot())
+                }
+            }
+            if (inDateRange && !viewingTree.isFakeRoot()) {
                 outputData.graph[yPos][xPos] = viewingTree;
+            }
             List<CommitTree> branches = viewingTree.getBranches();
-            for(int i = 0; i < branches.size(); i++) {
+            for (int i = 0; i < branches.size(); i++) {
                 executeHelper(offset, yPos + 1, branches.get(i), outputData);
                 offset += branches.get(i).findWidth();
             }
@@ -72,10 +78,10 @@ public class RepoDateFilterInteractor implements RepoDateFilterInputBoundary {
             if (endDate) {
                 date = date.plusDays(1); // Exclusive upper bound includes the entire end date.
             }
-            Date finalDate = Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant()); //parses given date to a date object
+            Date finalDate = Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());
             return finalDate;
         }
-        catch(DateTimeParseException e) {
+        catch (DateTimeParseException e) {
             return null; //The user has incorrectly entered a date, do not filter
         }
     }

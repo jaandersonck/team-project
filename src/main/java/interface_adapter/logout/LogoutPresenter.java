@@ -26,7 +26,7 @@ public class LogoutPresenter implements LogoutOutputBoundary {
      */
     public LogoutPresenter (SelectRepositoryViewModel selectRepositoryViewModel,
                             LoginViewModel loginViewModel,
-                            ViewManagerModel viewManagerModel){
+                            ViewManagerModel viewManagerModel) {
         this.selectRepositoryViewModel = selectRepositoryViewModel;
         this.loginViewModel = loginViewModel;
         this.viewManagerModel = viewManagerModel;
@@ -37,7 +37,7 @@ public class LogoutPresenter implements LogoutOutputBoundary {
      * and switching back to the login view.
      */
     @Override
-    public void prepareSuccessView(){
+    public void prepareSuccessView() {
 
         // we need to switch to the login view which has empty token
         // we also need to set the username in the Select repo State to be empty and clear the repositories
@@ -70,7 +70,7 @@ public class LogoutPresenter implements LogoutOutputBoundary {
      * @param errorMessage errorMessage the explanation of the failure
      */
     @Override
-    public void prepareFailView(String errorMessage){
+    public void prepareFailView(String errorMessage) {
         SelectRepositoryState selectRepositoryState = selectRepositoryViewModel.getState();
         selectRepositoryState.setRepositoryError(errorMessage);
         this.selectRepositoryViewModel.notifyStateChanged();
