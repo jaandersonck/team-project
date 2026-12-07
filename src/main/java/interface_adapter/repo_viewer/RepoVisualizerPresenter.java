@@ -1,5 +1,6 @@
 package interface_adapter.repo_viewer;
 
+import use_case.repo_visualizer.RepoVisualizerOutputBoundary;
 import use_case.repo_visualizer.RepoVisualizerOutputData;
 import use_case.repo_visualizer.RepoVisualizerOutputDatum;
 

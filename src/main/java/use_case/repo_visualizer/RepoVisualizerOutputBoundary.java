@@ -1,6 +1,4 @@
-package interface_adapter.repo_viewer;
-
-import use_case.repo_visualizer.RepoVisualizerOutputData;
+package use_case.repo_visualizer;
 
 public interface RepoVisualizerOutputBoundary {
     public void prepareView(RepoVisualizerOutputData data);
