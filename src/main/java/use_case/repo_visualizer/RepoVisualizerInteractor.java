@@ -3,7 +3,6 @@ package use_case.repo_visualizer;
 import java.util.List;
 
 import entity.CommitTree;
-import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
 
 /**
  * VisualizerInteractor, prepares viewing tree for viewing

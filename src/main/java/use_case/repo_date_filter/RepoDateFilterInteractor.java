@@ -10,9 +10,9 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
-import interface_adapter.repo_viewer.RepoVisualizerOutputBoundary;
 import use_case.repo_visualizer.RepoVisualizerDataAccessInterface;
 import use_case.repo_visualizer.RepoVisualizerIntermediaryOutputData;
+import use_case.repo_visualizer.RepoVisualizerOutputBoundary;
 import use_case.repo_visualizer.RepoVisualizerOutputData;
 
 public class RepoDateFilterInteractor implements RepoDateFilterInputBoundary {
