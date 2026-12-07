@@ -12,7 +12,6 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import interface_adapter.repo_date_filter.RepoDateFilterController;
-import interface_adapter.repo_viewer.RepoViewModel;
 
 public class RepoDateFilterView extends JPanel {
     private RepoDateFilterController controller;
@@ -22,10 +21,9 @@ public class RepoDateFilterView extends JPanel {
     private JTextField latterField;
     /**
      * Constructs the view by which can be used to filter the date displayed by repo view through model modification
-     * @param model The viewmodel used by the repo view
      * @param appendedTo The panel to append this to
      */
-    public RepoDateFilterView(RepoViewModel model, RepoDateFilterController controllerGiven, AppendableView appendedTo) {
+    public RepoDateFilterView(RepoDateFilterController controllerGiven, AppendableView appendedTo) {
         controller = controllerGiven;
         setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(Color.black),
                 "Filter commits by date (DD/MM/YYYY). Press Enter in either field to apply."));
